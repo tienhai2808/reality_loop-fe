@@ -46,9 +46,9 @@ export const statusLabels: Record<GrammarPracticeStatus, string> = {
 }
 
 export const statusBadges: Record<GrammarPracticeStatus, string> = {
-  InProgress: "bg-primary/10 text-primary",
-  Completed: "bg-success-subtle text-success",
-  Abandoned: "bg-muted text-muted-foreground",
+  InProgress: "bg-primary/10 text-primary border border-primary/20",
+  Completed: "bg-success-subtle text-success border border-success/30",
+  Abandoned: "bg-surface-subtle text-muted-foreground border border-border",
 }
 
 export function GrammarPracticeHistoryDrawer() {
@@ -190,7 +190,15 @@ export function GrammarHistoryList({
       />
       {page.status === "ready" && !page.data.items.length ? (
         <ContentUnavailable title="Chưa có bài luyện">
-          Các bài đã lưu sẽ xuất hiện tại đây.
+          <p>Các bài luyện ngữ pháp đã lưu sẽ xuất hiện tại đây.</p>
+          <div className="pt-2">
+            <Link
+              className={buttonVariants({ variant: "default", size: "sm" })}
+              href="/learn/grammar/practice"
+            >
+              Luyện bài mới ngay
+            </Link>
+          </div>
         </ContentUnavailable>
       ) : null}
       {page.data && page.error?.status !== 404 ? (
@@ -210,6 +218,20 @@ export function GrammarHistoryList({
                   >
                     {statusLabels[s.status]}
                   </span>
+                  {s.accuracyPercentage !== null ? (
+                    <span
+                      className={cn(
+                        "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums",
+                        s.accuracyPercentage >= 80
+                          ? "border border-success/30 bg-success-subtle text-success"
+                          : s.accuracyPercentage >= 50
+                            ? "border border-warning/30 bg-warning-subtle text-warning"
+                            : "border border-destructive/30 bg-destructive-subtle text-destructive"
+                      )}
+                    >
+                      {s.accuracyPercentage}% chính xác
+                    </span>
+                  ) : null}
                   <span className="text-xs text-muted-foreground">·</span>
                   <span className="text-xs font-medium text-foreground">
                     {s.questionCount} câu hỏi

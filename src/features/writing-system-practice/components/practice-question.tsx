@@ -28,7 +28,8 @@ export function PracticeQuestion({
     | "isCorrect"
   > & { symbol?: string }
   presentation?: {
-    prompt: ReactNode
+    prompt?: ReactNode
+    renderPrompt?: (selectedOptionIndex: number | null) => ReactNode
     instruction: ReactNode
     explanation?: ReactNode
     optionLanguage?: string
@@ -46,21 +47,94 @@ export function PracticeQuestion({
   const heading = useRef<HTMLHeadingElement | null>(null)
   const feedback = useRef<HTMLParagraphElement | null>(null)
   const answered = question.answeredAt !== null
+
   useEffect(() => {
     if (reviewOnly) return
     if (answered) feedback.current?.focus()
     else heading.current?.focus()
   }, [answered, question.id, reviewOnly])
+
+  useEffect(() => {
+    if (reviewOnly || disabled) return
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (
+        event.defaultPrevented ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey
+      ) {
+        return
+      }
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) {
+        return
+      }
+      const target = event.target instanceof Element ? event.target : null
+      if (
+        target &&
+        (target.closest(
+          'a, button, select, textarea, [contenteditable="true"], [role="button"], [role="menuitem"], [role="option"]'
+        ) ||
+          (target instanceof HTMLInputElement && target.type !== "radio"))
+      ) {
+        return
+      }
+
+      if (!answered) {
+        const num = Number(event.key)
+        if (
+          /^[1-9]$/.test(event.key) &&
+          num >= 1 &&
+          num <= question.options.length
+        ) {
+          event.preventDefault()
+          setSelected(num - 1)
+        } else if (event.key === "Enter" && selected !== null) {
+          event.preventDefault()
+          onSubmit(selected)
+        }
+      } else if (event.key === "Enter") {
+        event.preventDefault()
+        onNext()
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [answered, disabled, onNext, onSubmit, question.options.length, reviewOnly, selected])
+
+  const activeSelected = answered
+    ? (question.selectedOptionIndex ?? null)
+    : selected
+
   return (
-    <div className="space-y-3">
-      <h2
-        ref={heading}
-        tabIndex={-1}
-        className="rounded-sm text-sm font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        Câu {question.position + 1}/{questionCount}
-      </h2>
-      {presentation ? (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2
+          ref={heading}
+          tabIndex={-1}
+          className="rounded-sm text-sm font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Câu {question.position + 1}/{questionCount}
+        </h2>
+        {!reviewOnly && !answered ? (
+          <span className="hidden text-xs text-muted-foreground/80 sm:inline">
+            Phím tắt:{" "}
+            <kbd className="rounded border border-border bg-muted/60 px-1 py-0.5 font-mono text-[11px]">
+              1–{question.options.length}
+            </kbd>{" "}
+            để chọn ·{" "}
+            <kbd className="rounded border border-border bg-muted/60 px-1 py-0.5 font-mono text-[11px]">
+              Enter ↵
+            </kbd>{" "}
+            để kiểm tra
+          </span>
+        ) : null}
+      </div>
+
+      {presentation?.renderPrompt ? (
+        presentation.renderPrompt(activeSelected)
+      ) : presentation?.prompt ? (
         presentation.prompt
       ) : (
         <p
@@ -70,8 +144,9 @@ export function PracticeQuestion({
           {question.symbol}
         </p>
       )}
+
       <form
-        className="space-y-3"
+        className="space-y-4"
         onSubmit={(event) => {
           event.preventDefault()
           if (!answered && selected !== null && !disabled) onSubmit(selected)
@@ -79,7 +154,7 @@ export function PracticeQuestion({
       >
         <fieldset
           disabled={disabled || answered || reviewOnly}
-          className="space-y-2"
+          className="space-y-2.5"
         >
           <legend className="mb-2 text-base font-medium">
             {presentation ? presentation.instruction : "Chữ này đọc thế nào?"}
@@ -95,10 +170,10 @@ export function PracticeQuestion({
               <label
                 key={`${question.id}:${index}`}
                 className={cn(
-                  "flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-border bg-surface px-3 py-2 text-base outline-none transition-colors hover:bg-muted focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none",
+                  "group flex min-h-12 cursor-pointer items-center gap-3.5 rounded-lg border border-border bg-surface px-3.5 py-2.5 text-base outline-none transition-all hover:bg-surface-subtle hover:border-border-strong focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none",
                   !answered &&
                     chosen &&
-                    "border-primary bg-muted ring-1 ring-primary",
+                    "border-primary bg-primary/5 ring-1 ring-primary shadow-xs",
                   answered &&
                     isCorrectOption &&
                     "border-success/60 bg-success-subtle text-foreground",
@@ -108,18 +183,34 @@ export function PracticeQuestion({
                   answered &&
                     !isCorrectOption &&
                     !isWrongChoice &&
-                    "opacity-60",
+                    "opacity-50",
                   (answered || disabled) && "cursor-default"
                 )}
               >
                 <input
-                  className="size-4 shrink-0 accent-primary"
+                  className="sr-only"
                   type="radio"
                   name={groupId}
                   value={index}
                   checked={chosen}
                   onChange={() => setSelected(index)}
+                  disabled={disabled || answered || reviewOnly}
                 />
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "flex size-6 shrink-0 items-center justify-center rounded-md border text-xs font-semibold tabular-nums transition-colors",
+                    !answered && chosen
+                      ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                      : answered && isCorrectOption
+                        ? "border-success bg-success text-success-foreground"
+                        : answered && isWrongChoice
+                          ? "border-warning bg-warning text-warning-foreground"
+                          : "border-border bg-surface-subtle text-muted-foreground group-hover:border-foreground/30"
+                  )}
+                >
+                  {index + 1}
+                </span>
                 <span
                   lang={presentation?.optionLanguage}
                   className="min-w-0 flex-1 break-words font-medium"
@@ -141,26 +232,35 @@ export function PracticeQuestion({
             )
           })}
         </fieldset>
+
         {answered ? (
           <p
             ref={feedback}
             tabIndex={-1}
             role="status"
-            className="rounded-sm text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className={cn(
+              "rounded-md p-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              question.isCorrect
+                ? "bg-success-subtle/80 text-success border border-success/30"
+                : "bg-warning-subtle/80 text-warning border border-warning/30"
+            )}
           >
             {question.isCorrect
-              ? "Đúng"
+              ? "✓ Chính xác"
               : question.correctOptionIndex === null
                 ? "Chưa đúng"
-                : `Chưa đúng. ${presentation ? "Đáp án" : "Cách đọc"}: ${question.options[question.correctOptionIndex]}`}
+                : `Chưa đúng. ${presentation ? "Đáp án đúng" : "Cách đọc đúng"}: ${question.options[question.correctOptionIndex]}`}
           </p>
         ) : null}
+
         {answered && presentation?.explanation}
+
         {reviewOnly && !answered ? (
           <p className="text-sm text-muted-foreground">Chưa trả lời</p>
         ) : null}
+
         {!reviewOnly ? (
-          <div className="flex flex-wrap justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             {onPrevious ? (
               <Button
                 type="button"
@@ -175,11 +275,15 @@ export function PracticeQuestion({
             )}
             {answered ? (
               <Button type="button" disabled={disabled} onClick={onNext}>
-                Câu tiếp
+                <span>Câu tiếp</span>
+                <kbd className="ml-1.5 hidden rounded bg-primary-foreground/20 px-1 py-0.5 font-mono text-[10px] sm:inline-block">Enter ↵</kbd>
               </Button>
             ) : (
               <Button type="submit" disabled={disabled || selected === null}>
-                Kiểm tra
+                <span>Kiểm tra</span>
+                {selected !== null ? (
+                  <kbd className="ml-1.5 hidden rounded bg-primary-foreground/20 px-1 py-0.5 font-mono text-[10px] sm:inline-block">Enter ↵</kbd>
+                ) : null}
               </Button>
             )}
           </div>

@@ -187,6 +187,14 @@ Open **Learn → Grammar** (`/learn/grammar`) to browse API-provided sentence pa
 
 Requests use the current LearningProfile's target language by default and its exact explanation-language tag. Backend translation fallback is displayed as returned, including missing explanations. Lists preserve server ordering and use opaque `after` cursors with Load more. Grammar catalog content is read-only and independent of AI.
 
+### Grammar Learning Progress
+
+Grammar shows the current LearningProfile's server summary and per-point status, with filters for **Chưa học**, **Đang học**, and **Đã học qua**. Catalog and progress lists have independent opaque `after` cursors. Missing rows in a partially loaded progress page are checked individually.
+
+Open a grammar point to explicitly start learning, record study, mark it learned through, or restart learning. Direct completion is supported. Recording another study on a completed point keeps its completion, while Restart returns it to Learning. All versions and timestamps come from the backend. Conflicts and uncertain saves reload the single point before another explicit action. Recovery respects Retry-After, and a successful recovery refreshes the summary and filtered progress list.
+
+Progress is scoped to the authenticated user and LearningProfile. Browsing another catalog language leaves that profile's progress untouched. Views, reading explanations, and Grammar Practice never record progress automatically. “Đã học qua” records the learner's confirmation of study.
+
 ### Grammar Practice
 
 Choose **Luyện ngữ pháp** under Grammar (`/learn/grammar/practice`), or **Luyện mẫu câu này** from a grammar point. Available scopes, question limits, and counts come from the backend. Each answer is graded and saved by the server, including explanation-language snapshots.

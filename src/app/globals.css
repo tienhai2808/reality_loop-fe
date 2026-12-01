@@ -14,8 +14,10 @@
   --color-surface-subtle: var(--surface-subtle);
   --color-surface-strong: var(--surface-strong);
   --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
   --color-success-subtle: var(--success-subtle);
   --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-warning-subtle: var(--warning-subtle);
   --color-destructive-subtle: var(--destructive-subtle);
 
@@ -80,8 +82,10 @@
   --input: var(--border);
   --ring: oklch(0.62 0.16 264);
   --success: oklch(0.62 0.145 154);
+  --success-foreground: oklch(0.99 0 0);
   --success-subtle: oklch(0.95 0.045 154);
   --warning: oklch(0.74 0.15 78);
+  --warning-foreground: oklch(0.22 0.04 78);
   --warning-subtle: oklch(0.965 0.05 78);
   --destructive: oklch(0.61 0.21 26);
   --destructive-subtle: oklch(0.955 0.045 26);
@@ -124,8 +128,10 @@
   --input: var(--border-strong);
   --ring: oklch(0.72 0.14 264);
   --success: oklch(0.72 0.14 154);
+  --success-foreground: oklch(0.16 0.03 154);
   --success-subtle: oklch(0.24 0.05 154);
   --warning: oklch(0.79 0.14 78);
+  --warning-foreground: oklch(0.18 0.04 78);
   --warning-subtle: oklch(0.27 0.055 78);
   --destructive: oklch(0.72 0.17 26);
   --destructive-subtle: oklch(0.26 0.06 26);

@@ -63,7 +63,10 @@ export function GrammarPracticeActions({
         href={grammarHistoryHref(profile.id, new URLSearchParams(search))}
         scroll={false}
       >
-        <History className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <History
+          className="size-4 shrink-0 text-muted-foreground"
+          aria-hidden="true"
+        />
         <span>Lịch sử luyện</span>
       </Link>
     </div>
@@ -105,7 +108,9 @@ function SetupContent({
         Về ngữ pháp
       </Link>
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Luyện ngữ pháp</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Luyện ngữ pháp
+        </h1>
         <p className="text-sm leading-6 text-muted-foreground">
           Chọn mẫu câu và số lượng câu hỏi để bắt đầu bài luyện tập.
         </p>
@@ -150,7 +155,9 @@ function StartForm({
 
   const pointOptions = [
     { value: "all", label: "Luyện tổng hợp" },
-    ...(point && !chosen ? [{ value: point, label: "Mẫu câu hiện không có" }] : []),
+    ...(point && !chosen
+      ? [{ value: point, label: "Mẫu câu hiện không có" }]
+      : []),
     ...options.grammarPoints.map((p) => ({
       value: p.code,
       label: `${p.name} · ${p.availableQuestionCount} câu`,
@@ -215,7 +222,10 @@ function StartForm({
           className={buttonVariants({ variant: "outline", size: "sm" })}
           href={grammarHistoryHref(options.learningProfileId)}
         >
-          <History className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <History
+            className="size-4 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
           <span>Mở toàn bộ lịch sử</span>
         </Link>
         <Button
@@ -303,6 +313,28 @@ function StartForm({
           </SelectContent>
         </Select>
       </div>
+
+      {valid ? (
+        <div className="rounded-lg border border-border bg-surface-subtle/50 p-4 space-y-2.5">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Tóm tắt bài luyện
+          </h3>
+          <div className="grid grid-cols-2 gap-3 text-sm">
+            <div>
+              <span className="block text-xs text-muted-foreground">Phạm vi</span>
+              <span className="font-medium text-foreground">
+                {chosen ? chosen.name : "Toàn bộ điểm ngữ pháp"}
+              </span>
+            </div>
+            <div>
+              <span className="block text-xs text-muted-foreground">Thời gian dự kiến</span>
+              <span className="font-medium text-foreground">
+                ~{Math.max(1, Math.round(count * 0.5))} phút ({count} câu)
+              </span>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {available < options.minQuestionCount ? (
         <ContentUnavailable title="Chưa đủ câu hỏi">

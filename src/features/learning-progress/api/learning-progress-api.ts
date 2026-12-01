@@ -18,7 +18,7 @@ import {
   type RecordProgressRequest,
 } from "./learning-progress-schemas"
 
-async function request<T>(
+export async function requestLearningProgress<T>(
   path: string,
   schema: z.ZodType<T>,
   signal: AbortSignal,
@@ -43,12 +43,12 @@ async function request<T>(
       const problem = await readProblemDetails(response)
       const retry = parseRetryAfter(response.headers.get("retry-after"))
       const messages: Record<number, string> = {
-        400: "Không tải hoặc lưu được tiến độ. Hãy mở lại bảng chữ rồi thử lại.",
+        400: "Không tải hoặc lưu được tiến độ. Hãy mở lại nội dung rồi thử lại.",
         401: "Phiên đã hết hạn. Hãy đăng nhập lại.",
         403: "Bạn không có quyền xem tiến độ này.",
-        404: "Không tìm thấy tiến độ của hồ sơ hoặc chữ này. Hãy mở lại Bảng chữ.",
-        409: "Tiến độ của chữ đã thay đổi. Hãy xem trạng thái mới nhất.",
-        413: "Yêu cầu quá lớn. Hãy mở lại chữ rồi thử lại.",
+        404: "Không tìm thấy tiến độ của hồ sơ hoặc nội dung này.",
+        409: "Tiến độ đã thay đổi. Hãy xem trạng thái mới nhất.",
+        413: "Yêu cầu quá lớn. Hãy mở lại nội dung rồi thử lại.",
         429: "Bạn đã thao tác quá nhanh. Hãy đợi rồi thử lại.",
       }
       throw new FoundationsError(
@@ -66,9 +66,7 @@ async function request<T>(
     const value: unknown = await response.json()
     const parsed = schema.safeParse(value)
     if (!parsed.success)
-      throw new FoundationsError(
-        "Không đọc được tiến độ. Hãy tải lại."
-      )
+      throw new FoundationsError("Không đọc được tiến độ. Hãy tải lại.")
     return parsed.data
   } catch (error) {
     throw normalizeFoundationsError(error)
@@ -85,7 +83,7 @@ export function getWritingProgressOverview(
   profileId: string,
   signal: AbortSignal
 ) {
-  return request(
+  return requestLearningProgress(
     `${profilePath(profileId)}/writing-system-progress`,
     writingSystemProgressOverviewSchema.refine(
       (value) => value.learningProfileId === profileId
@@ -100,7 +98,7 @@ export function listWritingProgress(
   after: string | null,
   signal: AbortSignal
 ) {
-  return request(
+  return requestLearningProgress(
     `${systemPath(profileId, systemCode)}/progress?${catalogPageQuery(100, after)}`,
     progressPageSchema.refine((page) =>
       page.items.every((item) => item.learningProfileId === profileId)
@@ -115,7 +113,7 @@ export function getItemProgress(
   itemId: string,
   signal: AbortSignal
 ) {
-  return request(
+  return requestLearningProgress(
     itemPath(profileId, systemCode, itemId),
     writingSystemItemProgressSchema.refine(
       (value) =>
@@ -133,7 +131,7 @@ export function recordItemProgress(
   body: RecordProgressRequest,
   signal: AbortSignal
 ) {
-  return request(
+  return requestLearningProgress(
     itemPath(profileId, systemCode, itemId),
     writingSystemItemProgressSchema.refine(
       (value) =>

@@ -20,9 +20,16 @@ export function CharacterProgressActions({
   operation,
   loadItem,
   onAction,
+  subject = "character",
 }: {
   itemId: string
-  progress: WritingSystemItemProgress | undefined
+  progress:
+    | Pick<
+        WritingSystemItemProgress,
+        "status" | "completedAt" | "lastStudiedAt"
+      >
+    | undefined
+  subject?: "character" | "grammar"
   operation: ItemOperation | undefined
   loadItem: (id: string, force?: boolean) => Promise<void>
   onAction: (id: string, action: WritingProgressAction) => Promise<void>
@@ -34,7 +41,8 @@ export function CharacterProgressActions({
     operation?.status === "saving" || operation?.status === "reading"
   const isSaving = operation?.status === "saving"
   const status = progress?.status
-  const unavailable = !progress || pending || operation?.requiresRead
+  const unavailable =
+    !progress || pending || operation?.requiresRead || !!operation?.error
   return (
     <section
       className="space-y-3 border-t border-border pt-4"
@@ -53,10 +61,13 @@ export function CharacterProgressActions({
             </span>
             <span
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium",
-                status === "Completed" && "bg-success-subtle text-success",
-                status === "Learning" && "bg-primary/10 text-primary",
-                status === "NotStarted" && "bg-muted text-muted-foreground"
+                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium",
+                status === "Completed" &&
+                  "border-success/30 bg-success-subtle text-success",
+                status === "Learning" &&
+                  "border-primary/20 bg-primary/10 text-primary",
+                status === "NotStarted" &&
+                  "border-border bg-muted text-muted-foreground"
               )}
             >
               {status === "Completed" ? (
@@ -67,7 +78,9 @@ export function CharacterProgressActions({
                 <Circle className="size-3.5" aria-hidden="true" />
               )}
               {status === "Completed"
-                ? "Đã học"
+                ? subject === "grammar"
+                  ? "Đã học qua"
+                  : "Đã học"
                 : status === "Learning"
                   ? "Đang học"
                   : "Chưa học"}
@@ -77,7 +90,9 @@ export function CharacterProgressActions({
             <div className="space-y-1 border-t border-border/60 pt-2 text-xs text-muted-foreground">
               {progress.completedAt ? (
                 <div className="flex items-center justify-between gap-2">
-                  <span>Đã học</span>
+                  <span>
+                    {subject === "grammar" ? "Đã học qua" : "Đã học"}
+                  </span>
                   <ProgressTime value={progress.completedAt} />
                 </div>
               ) : null}
@@ -129,7 +144,7 @@ export function CharacterProgressActions({
             {isSaving ? (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
             ) : null}
-            Đánh dấu đã học
+            {subject === "grammar" ? "Đánh dấu đã học qua" : "Đánh dấu đã học"}
           </Button>
         )}
       </div>
@@ -139,7 +154,9 @@ export function CharacterProgressActions({
           : operation?.status === "reading"
             ? "Đang kiểm tra tiến độ…"
             : (operation?.notice ??
-              "Bạn tự đánh dấu các chữ đã học.")}
+              (subject === "grammar"
+                ? "Bạn tự đánh dấu các mẫu ngữ pháp đã học qua."
+                : "Bạn tự đánh dấu các chữ đã học."))}
       </p>
     </section>
   )

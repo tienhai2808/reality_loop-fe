@@ -15,7 +15,7 @@ export function listGrammarPoints(
 ) {
   return getFoundationContent(
     grammarPath(languageCode),
-    catalogPageQuery(20, after, locale),
+    catalogPageQuery(100, after, locale),
     grammarPageSchema,
     signal
   )

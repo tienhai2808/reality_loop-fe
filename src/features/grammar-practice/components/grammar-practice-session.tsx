@@ -1,10 +1,11 @@
 "use client"
 
 import Link from "next/link"
-import { useCallback, useEffect, useRef, useState } from "react"
-import { ArrowLeft, History } from "lucide-react"
+import { Fragment, useCallback, useEffect, useRef, useState } from "react"
+import { ArrowLeft, History, Play, Sparkles } from "lucide-react"
+import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -169,41 +170,97 @@ function SessionContent({
       ) : null}
       {detail && session.error?.status !== 404 ? (
         ended ? (
-          <section className="space-y-5">
-            <h2
-              ref={results}
-              tabIndex={-1}
-              className="rounded-sm text-2xl font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {detail.session.status === "Completed"
-                ? "Đã hoàn thành"
-                : "Đã kết thúc sớm"}
-            </h2>
-            <p className="text-sm leading-7">
-              {detail.session.correctCount} đúng ·{" "}
-              {detail.session.incorrectCount} chưa đúng ·{" "}
-              {detail.session.unansweredCount} chưa trả lời
-              <br />
-              {detail.session.accuracyPercentage === null
-                ? "Chưa có câu trả lời để tính độ chính xác."
-                : `Độ chính xác: ${detail.session.accuracyPercentage}%`}
-            </p>
-            <h3 className="text-base font-semibold">Xem lại bài</h3>
-            <ol className="divide-y divide-border">
-              {items.map((q) => (
-                <li key={q.id} className="py-5">
-                  <GrammarQuestion
-                    question={q}
-                    languageCode={languageCode}
-                    count={detail.session.questionCount}
-                    disabled
-                    reviewOnly
-                    onSubmit={() => {}}
-                    onNext={() => {}}
-                  />
-                </li>
-              ))}
-            </ol>
+          <section className="space-y-6">
+            <header className="space-y-4">
+              <div className="space-y-1">
+                <h2
+                  ref={results}
+                  tabIndex={-1}
+                  className="rounded-sm text-2xl font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {detail.session.status === "Completed"
+                    ? "Đã hoàn thành"
+                    : "Đã kết thúc sớm"}
+                </h2>
+                {detail.session.endedAt ? (
+                  <p className="text-xs text-muted-foreground">
+                    Kết thúc{" "}
+                    <time dateTime={detail.session.endedAt}>
+                      {new Intl.DateTimeFormat("vi-VN", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      }).format(new Date(detail.session.endedAt))}
+                    </time>
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="grid grid-cols-3 gap-3 rounded-lg border border-border bg-surface-subtle/60 p-4">
+                <div>
+                  <span className="block text-xs text-muted-foreground">
+                    Đúng
+                  </span>
+                  <span className="mt-0.5 block text-lg font-semibold tabular-nums text-success">
+                    {detail.session.correctCount}/{detail.session.questionCount}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-xs text-muted-foreground">
+                    Chưa đúng
+                  </span>
+                  <span className="mt-0.5 block text-lg font-semibold tabular-nums text-foreground">
+                    {detail.session.incorrectCount}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-xs text-muted-foreground">
+                    {detail.session.accuracyPercentage === null
+                      ? "Chưa trả lời"
+                      : "Độ chính xác"}
+                  </span>
+                  <span className="mt-0.5 block text-lg font-semibold tabular-nums text-foreground">
+                    {detail.session.accuracyPercentage === null
+                      ? detail.session.unansweredCount
+                      : `${detail.session.accuracyPercentage}%`}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Link
+                  href="/learn/grammar/practice"
+                  className={buttonVariants({ variant: "default", size: "sm" })}
+                >
+                  <Play className="size-4 shrink-0" aria-hidden="true" />
+                  <span>Luyện bài mới</span>
+                </Link>
+                <Link
+                  href="/learn/grammar"
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                >
+                  Về ngữ pháp
+                </Link>
+              </div>
+            </header>
+
+            <div className="space-y-2">
+              <h3 className="text-base font-semibold">Xem lại bài</h3>
+              <ol className="divide-y divide-border border-t border-border">
+                {items.map((q) => (
+                  <li key={q.id} className="py-5">
+                    <GrammarQuestion
+                      question={q}
+                      languageCode={languageCode}
+                      count={detail.session.questionCount}
+                      disabled
+                      reviewOnly
+                      onSubmit={() => {}}
+                      onNext={() => {}}
+                    />
+                  </li>
+                ))}
+              </ol>
+            </div>
           </section>
         ) : (
           <section className="space-y-5">
@@ -230,24 +287,30 @@ function SessionContent({
               />
             </div>
             {question ? (
-              <GrammarQuestion
+              <motion.div
                 key={`${question.id}:${question.answeredAt}:${detail.session.version}`}
-                question={question}
-                languageCode={languageCode}
-                count={detail.session.questionCount}
-                disabled={busy}
-                onSubmit={(index) =>
-                  void session.mutate({
-                    kind: "answer",
-                    questionId: question.id,
-                    selectedOptionIndex: index,
-                  })
-                }
-                onNext={next}
-                onPrevious={
-                  previous ? () => session.navigate(previous.id) : undefined
-                }
-              />
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.16, ease: "easeOut" }}
+              >
+                <GrammarQuestion
+                  question={question}
+                  languageCode={languageCode}
+                  count={detail.session.questionCount}
+                  disabled={busy}
+                  onSubmit={(index) =>
+                    void session.mutate({
+                      kind: "answer",
+                      questionId: question.id,
+                      selectedOptionIndex: index,
+                    })
+                  }
+                  onNext={next}
+                  onPrevious={
+                    previous ? () => session.navigate(previous.id) : undefined
+                  }
+                />
+              </motion.div>
             ) : (
               <Button disabled={busy} onClick={() => void session.reload()}>
                 Tải lại bài
@@ -316,7 +379,69 @@ function GrammarQuestion({
   onNext: () => void
   onPrevious?: () => void
 }) {
-  const [before, after] = question.prompt.split("{blank}")
+  const parts = question.prompt.split("{blank}")
+
+  const renderPrompt = (selectedIndex: number | null) => {
+    const isAnswered = question.answeredAt !== null
+    let slotNode: React.ReactNode
+
+    if (isAnswered) {
+      const isCorrect = question.isCorrect
+      const targetText =
+        question.correctOptionIndex !== null
+          ? question.options[question.correctOptionIndex]
+          : "..."
+      slotNode = (
+        <span
+          className={cn(
+            "mx-1.5 inline-flex min-h-7 min-w-16 items-center justify-center rounded-md border px-3 py-0.5 align-baseline text-base font-semibold shadow-xs transition-all",
+            isCorrect
+              ? "border-success/60 bg-success-subtle text-success"
+              : "border-warning/60 bg-warning-subtle text-warning"
+          )}
+        >
+          {targetText}
+        </span>
+      )
+    } else if (
+      selectedIndex !== null &&
+      selectedIndex >= 0 &&
+      selectedIndex < question.options.length
+    ) {
+      slotNode = (
+        <span className="mx-1.5 inline-flex min-h-7 min-w-16 items-center justify-center rounded-md border border-primary/50 bg-primary/10 px-3 py-0.5 align-baseline text-base font-semibold text-primary shadow-xs transition-all animate-in fade-in zoom-in-95">
+          {question.options[selectedIndex]}
+        </span>
+      )
+    } else {
+      slotNode = (
+        <span
+          aria-label="Chỗ trống cần điền"
+          className="mx-1.5 inline-flex min-h-7 min-w-16 items-center justify-center rounded-md border-b-2 border-primary/60 bg-muted/80 px-2.5 py-0.5 align-baseline text-xs font-semibold uppercase tracking-wider text-muted-foreground transition-colors"
+        >
+          ...
+        </span>
+      )
+    }
+
+    return (
+      <p
+        lang={languageCode}
+        className={cn(
+          "whitespace-pre-wrap break-words py-3 text-xl leading-loose sm:text-2xl",
+          languageCode === "ja" && "font-ja"
+        )}
+      >
+        {parts.map((part, idx) => (
+          <Fragment key={idx}>
+            {part}
+            {idx < parts.length - 1 ? slotNode : null}
+          </Fragment>
+        ))}
+      </p>
+    )
+  }
+
   return (
     <PracticeQuestion
       question={question}
@@ -328,24 +453,7 @@ function GrammarQuestion({
       onPrevious={onPrevious}
       presentation={{
         optionLanguage: languageCode,
-        prompt: (
-          <p
-            lang={languageCode}
-            className={cn(
-              "whitespace-pre-wrap break-words py-4 text-xl leading-loose sm:text-2xl",
-              languageCode === "ja" && "font-ja"
-            )}
-          >
-            {before}
-            <span
-              aria-label="Chỗ trống"
-              className="mx-1.5 inline-flex min-h-7 min-w-16 items-center justify-center rounded border-b-2 border-primary bg-muted/70 px-2.5 py-0.5 align-baseline text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-            >
-              ...
-            </span>
-            {after}
-          </p>
-        ),
+        renderPrompt,
         instruction: (
           <span lang={question.translationLocale}>
             {question.instruction}
@@ -358,15 +466,21 @@ function GrammarQuestion({
         ),
         explanation:
           question.explanation !== null ? (
-            <p
-              lang={question.translationLocale}
-              className={cn(
-                "whitespace-pre-line break-words text-sm leading-7 text-muted-foreground",
-                question.translationLocale === "ja" && "font-ja"
-              )}
-            >
-              {question.explanation}
-            </p>
+            <div className="rounded-lg border border-border/80 bg-surface-subtle p-4 text-sm space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
+                <span>Giải thích ngữ pháp</span>
+              </div>
+              <p
+                lang={question.translationLocale}
+                className={cn(
+                  "whitespace-pre-line break-words leading-relaxed text-foreground/90",
+                  question.translationLocale === "ja" && "font-ja"
+                )}
+              >
+                {question.explanation}
+              </p>
+            </div>
           ) : undefined,
       }}
     />
