@@ -58,7 +58,7 @@ export function GrammarDetailContent({
         <GrammarHeading point={point} />
         <GrammarPracticeActions
           languageCode={languageCode}
-          pointCode={pointCode}
+          pointId={point.id}
         />
         <section aria-labelledby="grammar-pattern" className="space-y-2.5">
           <h2

@@ -127,7 +127,7 @@ Charts use backend coordinates, preserve gaps, and support additional pages. Tar
 
 **Pronunciation** sits beside Writing Systems (`/learn/pronunciation`). It lists API-provided rules and loads the selected rule's explanation, usage note, and examples in parallel. Direct links use `?rule=<code>` with an optional catalog `language=<code>`. Rules use the current LearningProfile's target language and exact explanation locale; example text and transcription are displayed exactly as returned.
 
-Kana chart cells and character readings share the same Play/Stop audio control as pronunciation examples. Playback uses only the exact public HTTPS URL returned by the backend, starts on demand, and stops the previous clip. Kana audio availability depends on backend initialization; environments returning null remain usable without audio. Pronunciation examples initially have no audio and never borrow a Kana clip to represent a word or sentence.
+Character readings and pronunciation examples share the same on-demand audio control. Playback uses only the exact public HTTPS URL returned for that reading or example, supports pause/resume, and stops the previous clip. Audio availability depends on backend initialization; environments returning null remain usable without audio.
 
 All educational content comes from backend APIs. Pronunciation scoring, recording, and AI/TTS are not part of this experience.
 
@@ -167,7 +167,7 @@ Open **Learn → Vocabulary** (`/learn/vocabulary`) to browse the current Learni
 
 Open a word at `/learn/vocabulary/{entryCode}` for its stored reading, all published senses, and usage notes. Entry metadata and senses load in parallel. Each sense keeps the backend's translation and fallback locale independently; missing translations remain visible without invented meanings. Changing the explanation language reloads meanings while retaining the word metadata.
 
-Audio uses the shared on-demand pronunciation player only when the backend supplies a valid HTTPS URL. Initial vocabulary content has no audio. Dictionary content remains read-only; it has no favorites, search, generated examples, or AI dependency.
+Audio uses the shared on-demand pronunciation player only when the backend supplies a valid HTTPS URL. Availability follows the backend audio initializer's URL assignments. Dictionary content remains read-only; it has no favorites, search, generated examples, or AI dependency.
 
 ### Vocabulary Learning & Review
 
@@ -202,6 +202,24 @@ Choose **Luyện ngữ pháp** under Grammar (`/learn/grammar/practice`), or **L
 Sessions have stable original-profile URLs at `/learn/grammar/practice/{profileId}/{sessionId}`. Reload resumes saved state. History at `/learn/grammar/practice/history` supports status and grammar-point filters with opaque `before` cursors. Results retain separate correct, incorrect, and unanswered counts.
 
 Answers and explicit End practice share the existing practice session coordinator. Conflicts and uncertain mutations reload the saved session before another explicit action. Uncertain creation opens recent history instead of repeating POST. Leaving a session preserves it for later resume.
+
+## Learning Topics
+
+Open **Học → Chủ đề** (`/learn/topics`) to discover published topics. Topic detail routes at `/learn/topics/{topicCode}` show introductions, reading rules, and reference tables with alternative readings and available audio. Content comes from the backend; reference tables follow every opaque `after` cursor using batches of 100 items.
+
+Practice at `/learn/topics/{topicCode}/practice` generates a batch only after an explicit action. Choose a reading for every item, then submit all selected texts with their original item and vocabulary revisions. The server grades the batch. A conflict discards outdated questions and reloads topic content; temporary check failures can retry the unchanged answer batch. Practice is held in screen memory, so reload starts at setup.
+
+Requests use the current LearningProfile's target language and exact explanation locale. Links preserve catalog language via `?language=...`; browsing leaves the current profile unchanged. These exercises do not record learning progress or practice history.
+
+The supplied backend rollout notes list `20261202113624_AddNumberLearningTopics` and `20261202121556_AddTimeAndCalendarLearningTopics` as pending for the application database. Backend deployment must apply them before the published topics are available.
+
+## Foundational Audio
+
+Writing-system readings, pronunciation examples, vocabulary entries/review cards, and Learning Topic reference items use their own backend-provided `audioUrl`. Playback starts on demand, supports pause/resume and explicit retry, and stops the previous clip. Route, selection, user, LearningProfile, and profile-preference changes release active playback. Catalog rendering does not preload audio.
+
+Open **Học → Nguồn âm thanh** (`/learn/audio-credits`) for verified recording sources, authors, modifications, and license links. Credits are a frontend attribution extract from the Japanese/German backend `Audio/manifest.json` bundles, stored in `src/features/language-foundations/data/audio-credits.json`. Refresh that attribution extract when backend audio sources change. It contains credits only and is never used to construct playback URLs. Japanese synthetic credits retain HTS Working Group, Nagoya Institute of Technology, Tokyo Institute of Technology, and the NIT ATR503 M001 CC BY 3.0 license. German synthetic audio credits distinguish the CC0 recordings from the eSpeak NG software license.
+
+The supplied rollout notes identify `20261203035634_CompleteFoundationalLearningContent` and backend audio initialization as pending for the application database and R2 bucket. Backend deployment must apply the migration and publish/assign audio URLs. Nullable URLs remain valid while deployment is pending. The frontend consumes public audio URLs without application JWTs or storage credentials.
 
 ## Default Validation
 

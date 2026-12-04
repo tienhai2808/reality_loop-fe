@@ -35,29 +35,49 @@ import {
   useGrammarPracticeHandoff,
 } from "../model/grammar-practice-handoff"
 import { GrammarHistoryList } from "./grammar-practice-history"
+import { useGrammarPracticeOptions } from "../model/grammar-practice-options"
 
 export function GrammarPracticeActions({
   languageCode,
-  pointCode,
+  pointId,
 }: {
   languageCode: string
-  pointCode?: string
+  pointId?: string
 }) {
   const { state } = useCurrentLearningProfile()
   const search = useSearchParams()
   const profile = state.current?.profile
+  const options = useGrammarPracticeOptions()
   if (!profile || profile.targetLanguage !== languageCode) return null
+  const point = options?.data?.grammarPoints.find(
+    (option) => option.id === pointId
+  )
+  const available = pointId
+    ? (point?.availableQuestionCount ?? 0)
+    : (options?.data?.availableQuestionCount ?? 0)
+  const canPractice =
+    !!options?.data && available >= options.data.minQuestionCount
   const query = new URLSearchParams()
-  if (pointCode) query.set("point", pointCode)
+  if (point) query.set("point", point.code)
   return (
     <div className="flex flex-wrap items-center gap-2.5 text-sm">
-      <Link
-        className={buttonVariants({ variant: "default", size: "sm" })}
-        href={`/learn/grammar/practice${query.size ? `?${query}` : ""}`}
-      >
-        <Play className="size-4 shrink-0" aria-hidden="true" />
-        <span>{pointCode ? "Luyện mẫu câu này" : "Luyện ngữ pháp"}</span>
-      </Link>
+      {canPractice ? (
+        <Link
+          className={buttonVariants({ variant: "default", size: "sm" })}
+          href={`/learn/grammar/practice${query.size ? `?${query}` : ""}`}
+        >
+          <Play className="size-4 shrink-0" aria-hidden="true" />
+          <span>{pointId ? "Luyện mẫu câu này" : "Luyện ngữ pháp"}</span>
+        </Link>
+      ) : (
+        <Button size="sm" disabled aria-busy={options?.status === "loading"}>
+          {options?.status === "loading"
+            ? "Đang tải bài luyện…"
+            : options?.error
+              ? "Chưa tải được bài luyện"
+              : "Chưa đủ câu hỏi để luyện"}
+        </Button>
+      )}
       <Link
         className={buttonVariants({ variant: "outline", size: "sm" })}
         href={grammarHistoryHref(profile.id, new URLSearchParams(search))}
@@ -69,6 +89,22 @@ export function GrammarPracticeActions({
         />
         <span>Lịch sử luyện</span>
       </Link>
+      {pointId && options?.error ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => void options.reload()}
+        >
+          Thử lại
+        </Button>
+      ) : null}
+      {!pointId && options?.error ? (
+        <CatalogFeedback
+          error={options.error}
+          onRetry={() => void options.reload()}
+        />
+      ) : null}
     </div>
   )
 }
@@ -80,7 +116,7 @@ export function GrammarPracticeSetup() {
   if (!profile || auth.status !== "authenticated") return null
   return (
     <SetupContent
-      key={`${auth.user.id}:${auth.sessionId}:${profile.id}:${profile.explanationLanguage}:${search.get("point")}`}
+      key={`${auth.user.id}:${auth.sessionId}:${profile.id}:${profile.version}:${profile.targetLanguage}:${profile.explanationLanguage}:${search.get("point")}`}
       profileId={profile.id}
       pointCode={search.get("point") ?? ""}
     />
@@ -136,7 +172,20 @@ function StartForm({
   pointCode: string
 }) {
   const [point, setPoint] = useState(pointCode)
-  const [count, setCount] = useState(options.defaultQuestionCount)
+  const initialAvailable = pointCode
+    ? (options.grammarPoints.find((point) => point.code === pointCode)
+        ?.availableQuestionCount ?? 0)
+    : options.availableQuestionCount
+  const [count, setCount] = useState(
+    Math.max(
+      options.minQuestionCount,
+      Math.min(
+        options.defaultQuestionCount,
+        options.maxQuestionCount,
+        initialAvailable
+      )
+    )
+  )
   const [phase, setPhase] = useState<"idle" | "starting" | "uncertain">("idle")
   const [error, setError] = useState<FoundationsError | null>(null)
   const [historyChecked, setHistoryChecked] = useState(false)
@@ -161,15 +210,13 @@ function StartForm({
     ...options.grammarPoints.map((p) => ({
       value: p.code,
       label: `${p.name} · ${p.availableQuestionCount} câu`,
+      disabled: p.availableQuestionCount < options.minQuestionCount,
     })),
   ]
 
   const countOptions = Array.from(
     {
-      length: Math.max(
-        0,
-        options.maxQuestionCount - options.minQuestionCount + 1
-      ),
+      length: Math.max(0, max - options.minQuestionCount + 1),
     },
     (_, i) => options.minQuestionCount + i
   ).map((n) => ({
@@ -261,7 +308,21 @@ function StartForm({
           onValueChange={(val) => {
             if (val) {
               setPoint(val === "all" ? "" : val)
-              setCount(options.defaultQuestionCount)
+              const available =
+                val === "all"
+                  ? options.availableQuestionCount
+                  : (options.grammarPoints.find((point) => point.code === val)
+                      ?.availableQuestionCount ?? 0)
+              setCount(
+                Math.max(
+                  options.minQuestionCount,
+                  Math.min(
+                    options.defaultQuestionCount,
+                    options.maxQuestionCount,
+                    available
+                  )
+                )
+              )
             }
           }}
           disabled={phase === "starting"}
@@ -271,7 +332,11 @@ function StartForm({
           </SelectTrigger>
           <SelectContent>
             {pointOptions.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>
+              <SelectItem
+                key={opt.value}
+                value={opt.value}
+                disabled={"disabled" in opt && opt.disabled}
+              >
                 {opt.label}
               </SelectItem>
             ))}
@@ -321,13 +386,17 @@ function StartForm({
           </h3>
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div>
-              <span className="block text-xs text-muted-foreground">Phạm vi</span>
+              <span className="block text-xs text-muted-foreground">
+                Phạm vi
+              </span>
               <span className="font-medium text-foreground">
                 {chosen ? chosen.name : "Toàn bộ điểm ngữ pháp"}
               </span>
             </div>
             <div>
-              <span className="block text-xs text-muted-foreground">Thời gian dự kiến</span>
+              <span className="block text-xs text-muted-foreground">
+                Thời gian dự kiến
+              </span>
               <span className="font-medium text-foreground">
                 ~{Math.max(1, Math.round(count * 0.5))} phút ({count} câu)
               </span>

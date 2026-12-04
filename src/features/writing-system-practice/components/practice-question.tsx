@@ -16,6 +16,7 @@ export function PracticeQuestion({
   onPrevious,
   presentation,
   reviewOnly = false,
+  nextLabel = "Câu tiếp",
 }: {
   question: Pick<
     WritingPracticeQuestion,
@@ -41,6 +42,7 @@ export function PracticeQuestion({
   onSubmit: (selectedOptionIndex: number) => void
   onNext: () => void
   onPrevious?: () => void
+  nextLabel?: string
 }) {
   const [selected, setSelected] = useState<number | null>(null)
   const groupId = useId()
@@ -275,7 +277,7 @@ export function PracticeQuestion({
             )}
             {answered ? (
               <Button type="button" disabled={disabled} onClick={onNext}>
-                <span>Câu tiếp</span>
+                <span>{nextLabel}</span>
                 <kbd className="ml-1.5 hidden rounded bg-primary-foreground/20 px-1 py-0.5 font-mono text-[10px] sm:inline-block">Enter ↵</kbd>
               </Button>
             ) : (

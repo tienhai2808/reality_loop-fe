@@ -1,13 +1,22 @@
 "use client"
 
 import { useEffect, useId, useRef, useState } from "react"
-import { Loader2, Square, Volume2 } from "lucide-react"
+import { Loader2, Pause, Play, Volume2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 type Playback = { audio: HTMLAudioElement; stop: () => void }
 // Only the current public pronunciation clip is coordinated; no tokens or media cache.
 let activePlayback: Playback | null = null
+
+export function stopPronunciationPlayback() {
+  activePlayback?.stop()
+}
+
+function activatePlayback(playback: Playback) {
+  if (activePlayback !== playback) activePlayback?.stop()
+  activePlayback = playback
+}
 
 function disposePlayback(playback: Playback) {
   if (activePlayback === playback) activePlayback = null
@@ -16,6 +25,7 @@ function disposePlayback(playback: Playback) {
   audio.onwaiting = null
   audio.onended = null
   audio.onerror = null
+  audio.onpause = null
   audio.pause()
   audio.removeAttribute("src")
   audio.load()
@@ -59,15 +69,17 @@ function AudioPlaybackButton({
   label: string
   compact: boolean
 }) {
-  const [state, setState] = useState<"idle" | "loading" | "playing" | "error">(
-    "idle"
-  )
+  const [state, setState] = useState<
+    "idle" | "loading" | "playing" | "paused" | "error"
+  >("idle")
   const playbackRef = useRef<Playback | null>(null)
+  const playAttempt = useRef(0)
   const errorId = useId()
 
   useEffect(
     () => () => {
       const playback = playbackRef.current
+      playAttempt.current += 1
       playbackRef.current = null
       if (playback) disposePlayback(playback)
     },
@@ -75,6 +87,7 @@ function AudioPlaybackButton({
   )
 
   function stop() {
+    playAttempt.current += 1
     const playback = playbackRef.current
     playbackRef.current = null
     if (playback) disposePlayback(playback)
@@ -82,16 +95,23 @@ function AudioPlaybackButton({
   }
 
   function toggle() {
-    if (playbackRef.current) {
-      stop()
+    const current = playbackRef.current
+    if (current && state !== "paused") {
+      playAttempt.current += 1
+      current.audio.pause()
+      setState("paused")
       return
     }
-    activePlayback?.stop()
+    if (current) {
+      activatePlayback(current)
+      resume(current)
+      return
+    }
     // Create and load media only in this user action, using the exact public URL.
     const audio = new Audio()
     const playback: Playback = { audio, stop }
     playbackRef.current = playback
-    activePlayback = playback
+    activatePlayback(playback)
     setState("loading")
     function fail() {
       if (playbackRef.current !== playback) return
@@ -102,10 +122,16 @@ function AudioPlaybackButton({
     audio.preload = "none"
     audio.crossOrigin = "anonymous"
     audio.onplaying = () => {
-      if (playbackRef.current === playback) setState("playing")
+      if (playbackRef.current === playback && !audio.paused) setState("playing")
     }
     audio.onwaiting = () => {
-      if (playbackRef.current === playback) setState("loading")
+      if (playbackRef.current === playback && !audio.paused) setState("loading")
+    }
+    audio.onpause = () => {
+      if (playbackRef.current === playback && audio.paused && !audio.ended) {
+        playAttempt.current += 1
+        setState("paused")
+      }
     }
     audio.onended = () => {
       if (playbackRef.current === playback) stop()
@@ -113,14 +139,33 @@ function AudioPlaybackButton({
     audio.onerror = fail
     try {
       audio.src = url
-      void audio.play().catch(fail)
+      resume(playback)
     } catch {
       fail()
     }
   }
 
+  function resume(playback: Playback) {
+    const attempt = ++playAttempt.current
+    setState("loading")
+    try {
+      void playback.audio.play().catch(() => {
+        if (playbackRef.current !== playback || playAttempt.current !== attempt)
+          return
+        playbackRef.current = null
+        disposePlayback(playback)
+        setState("error")
+      })
+    } catch {
+      if (playbackRef.current !== playback) return
+      playbackRef.current = null
+      disposePlayback(playback)
+      setState("error")
+    }
+  }
+
   const running = state === "loading" || state === "playing"
-  const title = `${running ? "Dừng nghe" : "Nghe phát âm"}: ${label}`
+  const title = `${running ? "Tạm dừng" : state === "paused" ? "Tiếp tục phát" : state === "error" ? "Thử phát lại" : "Nghe phát âm"}: ${label}`
   return (
     <div className={cn("min-w-0", compact ? "self-center" : "space-y-2")}>
       <Button
@@ -143,28 +188,34 @@ function AudioPlaybackButton({
             aria-hidden="true"
           />
         ) : running ? (
-          <Square className="size-3.5 fill-current" aria-hidden="true" />
+          <Pause className="size-4" aria-hidden="true" />
+        ) : state === "paused" ? (
+          <Play className="size-4" aria-hidden="true" />
         ) : (
           <Volume2 className="size-4" aria-hidden="true" />
         )}
         {!compact ? (
           <span>
             {state === "loading"
-              ? "Dừng tải"
+              ? "Tạm dừng tải"
               : state === "playing"
-                ? "Dừng nghe"
-                : state === "error"
-                  ? "Phát lại"
-                  : "Nghe phát âm"}
+                ? "Tạm dừng"
+                : state === "paused"
+                  ? "Tiếp tục phát"
+                  : state === "error"
+                    ? "Phát lại"
+                    : "Nghe phát âm"}
           </span>
         ) : null}
       </Button>
       <span role="status" className="sr-only">
         {state === "loading"
-          ? `Đang tải cách đọc ${label}. Activate again to stop.`
+          ? `Đang tải cách đọc ${label}. Nhấn lần nữa để tạm dừng.`
           : state === "playing"
             ? `Đang phát cách đọc ${label}.`
-            : ""}
+            : state === "paused"
+              ? `Đã tạm dừng cách đọc ${label}.`
+              : ""}
       </span>
       {state === "error" ? (
         <p
@@ -173,7 +224,7 @@ function AudioPlaybackButton({
           className="mt-1 break-words text-xs leading-5 text-destructive"
         >
           Không phát được âm thanh.
-          {compact ? " Try again." : " Check your connection and try again."}
+          {compact ? " Hãy thử lại." : " Kiểm tra kết nối rồi thử lại."}
         </p>
       ) : null}
     </div>

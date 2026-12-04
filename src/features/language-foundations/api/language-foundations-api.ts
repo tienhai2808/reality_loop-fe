@@ -20,22 +20,36 @@ export async function getFoundationContent<T>(
   schema: z.ZodType<T>,
   signal: AbortSignal
 ): Promise<T> {
+  return requestFoundationContent(path, query, schema, signal)
+}
+
+export async function requestFoundationContent<T>(
+  path: string,
+  query: URLSearchParams,
+  schema: z.ZodType<T>,
+  signal: AbortSignal,
+  body?: object
+): Promise<T> {
   try {
     const response = await authenticatedFetch(
       `${env.NEXT_PUBLIC_API_BASE_URL}/languages${path}?${query}`,
       {
-        method: "GET",
+        method: body ? "POST" : "GET",
         cache: "no-store",
         signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
+        ...(body
+          ? {
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            }
+          : {}),
       }
     )
     if (!response.ok) throw await foundationsErrorFromResponse(response)
     const value: unknown = await response.json()
     const parsed = schema.safeParse(value)
     if (!parsed.success)
-      throw new FoundationsError(
-        "Không đọc được nội dung trả về. Hãy thử lại."
-      )
+      throw new FoundationsError("Không đọc được nội dung trả về. Hãy thử lại.")
     return parsed.data
   } catch (error) {
     throw normalizeFoundationsError(error)

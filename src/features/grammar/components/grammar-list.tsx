@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { GrammarPracticeHistoryDrawer } from "@/features/grammar-practice/components/grammar-practice-history"
 import { GrammarPracticeActions } from "@/features/grammar-practice/components/grammar-practice-setup"
+import { GrammarPracticeOptionsProvider } from "@/features/grammar-practice/model/grammar-practice-options"
 import { useCallback, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { ArrowRight, TextQuote } from "lucide-react"
@@ -62,12 +63,14 @@ export function GrammarList() {
     </>
   )
   return languageCode === profile.targetLanguage ? (
-    <GrammarProgressProvider
-      key={`${auth.user.id}:${auth.sessionId}:${profile.id}:${languageCode}:${profile.explanationLanguage}`}
+    <GrammarPracticeOptionsProvider
+      key={`${auth.user.id}:${auth.sessionId}:${profile.id}:${profile.version}:${languageCode}:${profile.explanationLanguage}`}
       profileId={profile.id}
     >
-      {content}
-    </GrammarProgressProvider>
+      <GrammarProgressProvider profileId={profile.id}>
+        {content}
+      </GrammarProgressProvider>
+    </GrammarPracticeOptionsProvider>
   ) : (
     content
   )

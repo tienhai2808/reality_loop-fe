@@ -166,14 +166,20 @@ function SavedContent({
                 >
                   <h2
                     lang={languageCode}
-                    className="font-ja break-words text-2xl leading-relaxed"
+                    className={cn(
+                      "break-words text-lg font-semibold leading-snug",
+                      languageCode === "ja" && "font-ja"
+                    )}
                   >
                     {card.term}
                   </h2>
                   {card.reading !== null ? (
                     <p
                       lang={languageCode}
-                      className="font-ja break-words text-sm text-muted-foreground"
+                      className={cn(
+                        "break-words text-sm text-muted-foreground",
+                        languageCode === "ja" && "font-ja"
+                      )}
                     >
                       {card.reading}
                     </p>

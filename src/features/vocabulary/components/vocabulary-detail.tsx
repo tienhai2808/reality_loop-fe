@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback } from "react"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
   useCatalogPage,
@@ -63,21 +64,29 @@ export function VocabularyDetailContent({
         error={entry.error}
         onRetry={() => void entry.reload()}
       />
-      <header className="space-y-1">
-        <h2
-          lang={entry.data?.languageCode}
-          className="font-ja break-words text-3xl font-medium leading-relaxed"
-        >
-          {entry.data?.term ?? "Chi tiết từ"}
-        </h2>
-        {entry.data?.reading !== null && entry.data?.reading !== undefined ? (
-          <p
-            lang={entry.data.languageCode}
-            className="font-ja break-words text-lg leading-relaxed text-muted-foreground"
+      <header className="space-y-3">
+        <div className="space-y-1">
+          <h2
+            lang={entry.data?.languageCode}
+            className={cn(
+              "break-words text-3xl font-semibold leading-snug tracking-tight",
+              entry.data?.languageCode === "ja" && "font-ja"
+            )}
           >
-            {entry.data.reading}
-          </p>
-        ) : null}
+            {entry.data?.term ?? "Chi tiết từ"}
+          </h2>
+          {entry.data?.reading !== null && entry.data?.reading !== undefined ? (
+            <p
+              lang={entry.data.languageCode}
+              className={cn(
+                "break-words text-lg leading-relaxed text-muted-foreground",
+                entry.data.languageCode === "ja" && "font-ja"
+              )}
+            >
+              {entry.data.reading}
+            </p>
+          ) : null}
+        </div>
         {entry.data ? (
           <PronunciationAudioButton
             url={entry.data.audioUrl}

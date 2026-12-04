@@ -91,6 +91,12 @@ function SessionContent({
   )
   const languageCode = originalProfile.data?.targetLanguage
   const [confirm, setConfirm] = useState(false)
+  const [submittedQuestionId, setSubmittedQuestionId] = useState<string | null>(
+    null
+  )
+  const [acknowledgedQuestionId, setAcknowledgedQuestionId] = useState<
+    string | null
+  >(null)
   const results = useRef<HTMLHeadingElement | null>(null)
   const detail = session.detail
   const ended = !!detail && detail.session.status !== "InProgress"
@@ -98,19 +104,29 @@ function SessionContent({
   useEffect(() => {
     if (initial) clear()
   }, [initial, clear])
-  useEffect(() => {
-    if (ended) results.current?.focus()
-  }, [ended])
   const items = [...(detail?.items ?? [])].sort(
     (a, b) => a.position - b.position
   )
   const question = items.find((q) => q.id === session.questionId)
+  const finalFeedback =
+    detail?.session.status === "Completed" &&
+    question?.id === submittedQuestionId &&
+    question?.answeredAt !== null &&
+    submittedQuestionId !== acknowledgedQuestionId
+  const showResults = ended && !finalFeedback
+  useEffect(() => {
+    if (showResults) results.current?.focus()
+  }, [showResults])
   const previous = question
     ? items
         .filter((q) => q.position < question.position && q.answeredAt !== null)
         .at(-1)
     : undefined
   function next() {
+    if (finalFeedback) {
+      setAcknowledgedQuestionId(submittedQuestionId)
+      return
+    }
     const q =
       items.find(
         (q) => q.answeredAt === null && q.position > (question?.position ?? -1)
@@ -169,7 +185,7 @@ function SessionContent({
         </p>
       ) : null}
       {detail && session.error?.status !== 404 ? (
-        ended ? (
+        showResults ? (
           <section className="space-y-6">
             <header className="space-y-4">
               <div className="space-y-1">
@@ -268,7 +284,8 @@ function SessionContent({
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Tiến độ bài luyện</span>
               <span>
-                {detail.session.answeredCount} / {detail.session.questionCount} câu
+                {detail.session.answeredCount} / {detail.session.questionCount}{" "}
+                câu
               </span>
             </div>
             <div
@@ -298,16 +315,20 @@ function SessionContent({
                   languageCode={languageCode}
                   count={detail.session.questionCount}
                   disabled={busy}
-                  onSubmit={(index) =>
+                  onSubmit={(index) => {
+                    setSubmittedQuestionId(question.id)
                     void session.mutate({
                       kind: "answer",
                       questionId: question.id,
                       selectedOptionIndex: index,
                     })
-                  }
+                  }}
+                  nextLabel={finalFeedback ? "Xem kết quả" : undefined}
                   onNext={next}
                   onPrevious={
-                    previous ? () => session.navigate(previous.id) : undefined
+                    previous && !ended
+                      ? () => session.navigate(previous.id)
+                      : undefined
                   }
                 />
               </motion.div>
@@ -316,44 +337,46 @@ function SessionContent({
                 Tải lại bài
               </Button>
             )}
-            <Dialog
-              open={confirm}
-              onOpenChange={(open) => {
-                if (!busy) setConfirm(open)
-              }}
-            >
-              <DialogTrigger
-                render={<Button variant="ghost" disabled={busy} />}
+            {!ended ? (
+              <Dialog
+                open={confirm}
+                onOpenChange={(open) => {
+                  if (!busy) setConfirm(open)
+                }}
               >
-                Kết thúc bài
-              </DialogTrigger>
-              <DialogContent className="max-w-md p-5 sm:p-6">
-                <DialogTitle className="text-lg font-semibold">
-                  Kết thúc bài luyện?
-                </DialogTitle>
-                <DialogDescription className="text-sm leading-6 text-muted-foreground">
-                  Câu đã trả lời vẫn được lưu. Bạn sẽ không thể trả lời tiếp bài
-                  này. Để tiếp tục sau, hãy quay về ngữ pháp.
-                </DialogDescription>
-                <div className="flex flex-wrap justify-end gap-2">
-                  <DialogClose
-                    render={<Button variant="outline" disabled={busy} />}
-                  >
-                    Luyện tiếp
-                  </DialogClose>
-                  <Button
-                    variant="destructive"
-                    disabled={busy}
-                    onClick={() => {
-                      setConfirm(false)
-                      void session.mutate({ kind: "abandon" })
-                    }}
-                  >
-                    Kết thúc bài
-                  </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
+                <DialogTrigger
+                  render={<Button variant="ghost" disabled={busy} />}
+                >
+                  Kết thúc bài
+                </DialogTrigger>
+                <DialogContent className="max-w-md p-5 sm:p-6">
+                  <DialogTitle className="text-lg font-semibold">
+                    Kết thúc bài luyện?
+                  </DialogTitle>
+                  <DialogDescription className="text-sm leading-6 text-muted-foreground">
+                    Câu đã trả lời vẫn được lưu. Bạn sẽ không thể trả lời tiếp
+                    bài này. Để tiếp tục sau, hãy quay về ngữ pháp.
+                  </DialogDescription>
+                  <div className="flex flex-wrap justify-end gap-2">
+                    <DialogClose
+                      render={<Button variant="outline" disabled={busy} />}
+                    >
+                      Luyện tiếp
+                    </DialogClose>
+                    <Button
+                      variant="destructive"
+                      disabled={busy}
+                      onClick={() => {
+                        setConfirm(false)
+                        void session.mutate({ kind: "abandon" })
+                      }}
+                    >
+                      Kết thúc bài
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            ) : null}
           </section>
         )
       ) : null}
@@ -369,6 +392,7 @@ function GrammarQuestion({
   onSubmit,
   onNext,
   onPrevious,
+  nextLabel,
 }: {
   question: GrammarPracticeQuestion
   languageCode?: string
@@ -378,6 +402,7 @@ function GrammarQuestion({
   onSubmit: (index: number) => void
   onNext: () => void
   onPrevious?: () => void
+  nextLabel?: string
 }) {
   const parts = question.prompt.split("{blank}")
 
@@ -451,6 +476,7 @@ function GrammarQuestion({
       onSubmit={onSubmit}
       onNext={onNext}
       onPrevious={onPrevious}
+      nextLabel={nextLabel}
       presentation={{
         optionLanguage: languageCode,
         renderPrompt,
@@ -468,7 +494,10 @@ function GrammarQuestion({
           question.explanation !== null ? (
             <div className="rounded-lg border border-border/80 bg-surface-subtle p-4 text-sm space-y-2">
               <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
+                <Sparkles
+                  className="size-3.5 text-primary"
+                  aria-hidden="true"
+                />
                 <span>Giải thích ngữ pháp</span>
               </div>
               <p

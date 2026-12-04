@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useCallback, useState, type ReactNode } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
+import { BookOpenText } from "lucide-react"
 import { useLearnWideLayout } from "@/features/learn/hooks/use-learn-wide-layout"
 import { LearnDetailPane } from "@/features/learn/components/learn-detail-pane"
 import { VocabularyDetailContent } from "./vocabulary-detail"
@@ -127,7 +128,7 @@ function VocabularyListContent({
     (entry) => entry.code === selectedCode
   )
   return (
-    <div className="grid min-w-0 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
+    <div className="grid min-w-0 items-start gap-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)]">
       <div className="min-w-0 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <label
@@ -220,7 +221,26 @@ function VocabularyListContent({
           </Button>
         ) : null}
       </div>
-      {wide || (!selectedInList && page.status !== "loading") ? detail : null}
+      {wide
+        ? (detail ?? <EmptyVocabularySelection />)
+        : !selectedInList && page.status !== "loading"
+          ? detail
+          : null}
+    </div>
+  )
+}
+
+function EmptyVocabularySelection() {
+  return (
+    <div className="hidden min-h-[320px] flex-col items-center justify-center rounded-lg border border-dashed border-border/80 p-8 text-center lg:flex">
+      <div className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <BookOpenText className="size-5" aria-hidden="true" />
+      </div>
+      <p className="mt-3 text-sm font-medium text-foreground">Chưa chọn từ</p>
+      <p className="mt-1 max-w-xs text-xs leading-relaxed text-muted-foreground">
+        Chọn một từ từ danh sách bên trái để xem cách đọc, các nghĩa và lưu vào
+        thẻ ôn tập.
+      </p>
     </div>
   )
 }

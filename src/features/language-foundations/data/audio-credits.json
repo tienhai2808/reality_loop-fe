@@ -1,0 +1,945 @@
+[
+  {
+    "languageCode": "ja",
+    "bundle": "realityloop-ja-complete-audio-v3",
+    "manifestPath": "src/Infrastructure/Persistence/Seeding/Japanese/Audio/manifest.json",
+    "recordings": [
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Ja-A.oga",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「あ」の発音",
+        "fileName": "a.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_I.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「い」の発音",
+        "fileName": "i.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_U.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「う」の発音",
+        "fileName": "u.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Ja-E.oga",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「え」の発音",
+        "fileName": "e.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_O.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「お」の発音",
+        "fileName": "o.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Ja-Ka.oga",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「か」の発音",
+        "fileName": "ka.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ki.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「き」の発音",
+        "fileName": "ki.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ku.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「く」の発音",
+        "fileName": "ku.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ke.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「け」の発音",
+        "fileName": "ke.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ko.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「こ」の発音",
+        "fileName": "ko.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_sa.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「さ」の発音",
+        "fileName": "sa.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_shi.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「し」の発音",
+        "fileName": "shi.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_su.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「す」の発音",
+        "fileName": "su.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_se.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「せ」の発音",
+        "fileName": "se.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Ja-So.oga",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「そ」の発音",
+        "fileName": "so.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ta.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「た」の発音",
+        "fileName": "ta.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ti.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ち」の発音",
+        "fileName": "chi.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_tsu.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「つ」の発音",
+        "fileName": "tsu.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_te.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「て」の発音",
+        "fileName": "te.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_to.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「と」の発音",
+        "fileName": "to.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_na.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「な」の発音",
+        "fileName": "na.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ni.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「に」の発音",
+        "fileName": "ni.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_nu.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ぬ」の発音",
+        "fileName": "nu.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ne.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ね」の発音",
+        "fileName": "ne.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_no.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「の」の発音",
+        "fileName": "no.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ha.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「は」の発音",
+        "fileName": "ha.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_hi.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ひ」の発音",
+        "fileName": "hi.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_hu.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ふ」の発音",
+        "fileName": "fu.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_he.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「へ」の発音",
+        "fileName": "he.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ho.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ほ」の発音",
+        "fileName": "ho.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ma.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ま」の発音",
+        "fileName": "ma.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_mi.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「み」の発音",
+        "fileName": "mi.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_mu.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「む」の発音",
+        "fileName": "mu.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_me.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「め」の発音",
+        "fileName": "me.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_mo.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「も」の発音",
+        "fileName": "mo.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ya.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「や」の発音",
+        "fileName": "ya.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_yu.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ゆ」の発音",
+        "fileName": "yu.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_yo.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「よ」の発音",
+        "fileName": "yo.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ra.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ら」の発音",
+        "fileName": "ra.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ri.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「り」の発音",
+        "fileName": "ri.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ru.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「る」の発音",
+        "fileName": "ru.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_re.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「れ」の発音",
+        "fileName": "re.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ro.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ろ」の発音",
+        "fileName": "ro.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_wa.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「わ」の発音",
+        "fileName": "wa.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_wo.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「を」の発音",
+        "fileName": "wo.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_N.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ん」の発音",
+        "fileName": "n.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ga.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「が」の発音",
+        "fileName": "ga.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_gi.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ぎ」の発音",
+        "fileName": "gi.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_gu.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ぐ」の発音",
+        "fileName": "gu.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ge.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「げ」の発音",
+        "fileName": "ge.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_go.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ご」の発音",
+        "fileName": "go.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_za.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ざ」の発音",
+        "fileName": "za.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_zi.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「じ」の発音",
+        "fileName": "ji.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_zu.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ず」の発音",
+        "fileName": "zu.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ze.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ぜ」の発音",
+        "fileName": "ze.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_zo.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ぞ」の発音",
+        "fileName": "zo.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_da.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「だ」の発音",
+        "fileName": "da.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_di.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ぢ」の発音",
+        "fileName": "di.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_du.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「づ」の発音",
+        "fileName": "du.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_de.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「で」の発音",
+        "fileName": "de.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_do.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ど」の発音",
+        "fileName": "do.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_ba.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ば」の発音",
+        "fileName": "ba.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_bi.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「び」の発音",
+        "fileName": "bi.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_bu.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ぶ」の発音",
+        "fileName": "bu.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_be.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「べ」の発音",
+        "fileName": "be.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_bo.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ぼ」の発音",
+        "fileName": "bo.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_pa.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ぱ」の発音",
+        "fileName": "pa.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_pi.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ぴ」の発音",
+        "fileName": "pi.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_pu.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ぷ」の発音",
+        "fileName": "pu.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_pe.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ぺ」の発音",
+        "fileName": "pe.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Japanese_po.ogg",
+        "author": "Hakatanoshio117117",
+        "license": "Public domain (PD-self)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "modifications": "Wikimedia-provided MP3 transcode; no local editing.",
+        "sourceDescription": "「ぽ」の発音",
+        "fileName": "po.mp3"
+      }
+    ],
+    "synthetic": [
+      {
+        "sourcePage": "https://open-jtalk.sourceforge.net/",
+        "author": "HTS Working Group; Nagoya Institute of Technology; Tokyo Institute of Technology; RealityLoop",
+        "license": "CC-BY-3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "modifications": "Offline synthesis from exact mapped text; mono 24 kHz MP3 at 64 kbit/s; attribution and synthetic-source ID3 tags added without changing MPEG frames. Not a human recording.",
+        "engine": "Open JTalk 1.10; Ubuntu package 1.11-5build1; NIT ATR503 M001 1.05; rate 0.90"
+      }
+    ]
+  },
+  {
+    "languageCode": "de",
+    "bundle": "realityloop-de-complete-audio-v3",
+    "manifestPath": "src/Infrastructure/Persistence/Seeding/German/Audio/manifest.json",
+    "recordings": [
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-A.ogg",
+        "author": "T.Voekler",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Aussprache De A",
+        "fileName": "a.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-B.ogg",
+        "author": "T.Voekler",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Aussprache De B",
+        "fileName": "b.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-C.ogg",
+        "author": "T.Voekler",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Aussprache De C",
+        "fileName": "c.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-D.ogg",
+        "author": "T.Voekler",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Aussprache De D",
+        "fileName": "d.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-E.ogg",
+        "author": "T.Voekler",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Aussprache De E",
+        "fileName": "e.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-F.ogg",
+        "author": "T.Voekler",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Aussprache De F",
+        "fileName": "f.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-g.ogg",
+        "author": "Jeuwre",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Pronunciation recording of German letter \"g\", IPA: /ɡeː/. Male voice, recorded by native German speaker from Berlin, Germany.",
+        "fileName": "g.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-h.ogg",
+        "author": "Jeuwre",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Pronunciation recording of German letter \"h\", IPA: /haː/. Male voice, recorded by native German speaker from Berlin, Germany.",
+        "fileName": "h.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-i.ogg",
+        "author": "Jeuwre",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Pronunciation recording of German letter \"i\", IPA: /iː/. Male voice, recorded by native German speaker from Berlin, Germany.",
+        "fileName": "i.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-J.ogg",
+        "author": "Jeuwre",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Pronunciation recording of German noun \"J\". Male voice, recorded by native German speaker from Berlin, Germany.",
+        "fileName": "j.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-K.ogg",
+        "author": "T.Voekler",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Aussprache De K",
+        "fileName": "k.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-L.ogg",
+        "author": "T.Voekler",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Aussprache De L",
+        "fileName": "l.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-M.ogg",
+        "author": "T.Voekler",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Aussprache De M",
+        "fileName": "m.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-N.ogg",
+        "author": "Jeuwre",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Pronunciation recording of German letter \"N\". Male voice, recorded by native German speaker from Berlin, Germany.",
+        "fileName": "n.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-O.ogg",
+        "author": "T.Voekler",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Aussprache De O",
+        "fileName": "o.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-P.ogg",
+        "author": "Jeuwre",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Pronunciation recording of German noun \"P\". Male voice, recorded by native German speaker from Berlin, Germany.",
+        "fileName": "p.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-Q.ogg",
+        "author": "Jeuwre",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Pronunciation recording of German noun \"Q\", IPA: /kuː/. Male voice, recorded by native German speaker from Berlin, Germany.",
+        "fileName": "q.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-R.ogg",
+        "author": "T.Voekler",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Aussprache De R",
+        "fileName": "r.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-S.ogg",
+        "author": "T.Voekler",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Aussprache De S",
+        "fileName": "s.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-T.ogg",
+        "author": "Jeuwre",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Pronunciation recording of German letter \"T\", IPA: /teː/. Male voice, recorded by native German speaker from Berlin, Germany.",
+        "fileName": "t.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-U.ogg",
+        "author": "T.Voekler",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Aussprache De U",
+        "fileName": "u.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-V.ogg",
+        "author": "T.Voekler",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Aussprache De V",
+        "fileName": "v.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-W.ogg",
+        "author": "Jeuwre",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Pronunciation recording of German letter \"W\", IPA: /veː/. Male voice, recorded by native German speaker from Berlin, Germany.",
+        "fileName": "w.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-X.ogg",
+        "author": "Jeuwre",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "pronunciation recording",
+        "fileName": "x.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-Y.ogg",
+        "author": "Jeuwre",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Pronunciation recording of German noun \"Y\", IPA: /ˈʏpsilɔn/. Male voice, recorded by native German speaker from Berlin, Germany.",
+        "fileName": "y.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-Z.ogg",
+        "author": "T.Voekler",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Aussprache De Z",
+        "fileName": "z.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-%C3%84.ogg",
+        "author": "Jeuwre",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "pronunciation recording",
+        "fileName": "ae.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-%C3%96.ogg",
+        "author": "Jeuwre",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "pronunciation recording",
+        "fileName": "oe.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-%C3%9C.ogg",
+        "author": "Jeuwre",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "pronunciation recording",
+        "fileName": "ue.mp3"
+      },
+      {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:De-Eszett.ogg",
+        "author": "Jeuwre",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "modifications": "Wikimedia MP3 transcode with attribution ID3 tags added by RealityLoop; audio frames unchanged.",
+        "sourceDescription": "Pronunciation recording of German noun \"Eszett\". Male voice, recorded by native German speaker from Berlin, Germany.",
+        "fileName": "eszett.mp3"
+      }
+    ],
+    "synthetic": [
+      {
+        "sourcePage": "https://github.com/espeak-ng/espeak-ng",
+        "author": "eSpeak NG contributors; RealityLoop",
+        "license": "CC0-1.0 (RealityLoop-generated audio; engine GPL-3.0-or-later)",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "modifications": "Offline synthesis from exact mapped text; mono 24 kHz MP3 at 64 kbit/s; attribution and synthetic-source ID3 tags added without changing MPEG frames. Not a human recording.",
+        "engine": "eSpeak NG 1.52.0; de; 145 words/minute"
+      }
+    ]
+  }
+]

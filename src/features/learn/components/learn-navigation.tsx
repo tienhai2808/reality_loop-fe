@@ -2,7 +2,13 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { BookOpenText, Languages, Speech, TextQuote } from "lucide-react"
+import {
+  BookOpenText,
+  Languages,
+  Speech,
+  TextQuote,
+  NotebookText,
+} from "lucide-react"
 import { languageLabel } from "@/features/learning-profile/lib/language-options"
 import { useCurrentLearningProfile } from "@/features/learning-profile/hooks/use-current-learning-profile"
 import { cn } from "@/lib/utils"
@@ -22,6 +28,7 @@ const sections = [
     icon: BookOpenText,
   },
   { label: "Ngữ pháp", href: "/learn/grammar", aliases: [], icon: TextQuote },
+  { label: "Chủ đề", href: "/learn/topics", aliases: [], icon: NotebookText },
 ]
 
 export function LearnNavigation() {
@@ -42,16 +49,24 @@ export function LearnNavigation() {
             </span>
           ) : null}
         </div>
-        <Link
-          href="/learn?view=languages"
-          className="inline-flex min-h-11 items-center rounded-sm text-xs font-medium text-muted-foreground hover:text-primary sm:min-h-8"
-        >
-          Khám phá ngôn ngữ
-        </Link>
+        <div className="flex flex-wrap items-center gap-x-4">
+          <Link
+            href="/learn/audio-credits"
+            className="inline-flex min-h-11 items-center rounded-sm text-xs font-medium text-muted-foreground hover:text-primary sm:min-h-8"
+          >
+            Nguồn âm thanh
+          </Link>
+          <Link
+            href="/learn?view=languages"
+            className="inline-flex min-h-11 items-center rounded-sm text-xs font-medium text-muted-foreground hover:text-primary sm:min-h-8"
+          >
+            Khám phá ngôn ngữ
+          </Link>
+        </div>
       </div>
       <nav
         aria-label="Nội dung học"
-        className="grid grid-cols-4 border-b border-border sm:flex sm:gap-4"
+        className="flex items-center gap-1 overflow-x-auto border-b border-border [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden"
       >
         {sections.map(({ label, href, aliases, icon: Icon }) => {
           const active = [href, ...aliases].some(
@@ -63,7 +78,7 @@ export function LearnNavigation() {
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-11 items-center justify-center gap-1.5 border-b-2 border-transparent px-1 text-sm font-medium text-muted-foreground hover:text-foreground sm:min-h-10 sm:px-3",
+                "flex min-h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-2.5 text-sm font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:min-h-10 sm:px-3",
                 active && "border-primary text-primary"
               )}
             >
