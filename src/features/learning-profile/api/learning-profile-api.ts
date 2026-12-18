@@ -1,3 +1,7 @@
+import {
+  getTodayQueryOwner,
+  invalidateTodayForLearningPath,
+} from "@/features/today/model/today-query-state"
 import { z } from "zod"
 
 import { authenticatedFetch } from "@/features/auth/api/authenticated-fetch"
@@ -17,6 +21,7 @@ import {
 } from "./learning-profile-schemas"
 
 async function request(path: string, init: RequestInit = {}) {
+  const todayOwner = getTodayQueryOwner()
   try {
     const response = await authenticatedFetch(
       `${env.NEXT_PUBLIC_API_BASE_URL}/learning-profiles${path}`,
@@ -29,6 +34,8 @@ async function request(path: string, init: RequestInit = {}) {
       }
     )
     if (!response.ok) throw await learningProfileErrorFromResponse(response)
+    if (init.method && init.method !== "GET")
+      invalidateTodayForLearningPath(path, todayOwner)
     return response
   } catch (error) {
     throw normalizeLearningProfileError(error)

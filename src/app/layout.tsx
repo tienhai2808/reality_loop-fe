@@ -1,6 +1,8 @@
+import { TodayQueryScope } from "@/features/today/model/today-query-scope"
 import type { Metadata } from "next"
 
 import { AuthProvider } from "@/features/auth/model/auth-context"
+import { TopicPracticeProvider } from "@/features/learning-topics/model/topic-practice-context"
 import { CurrentLearningProfileProvider } from "@/features/learning-profile/hooks/use-current-learning-profile"
 import { ThemeProvider } from "@/components/shared/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
@@ -34,8 +36,9 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <AuthProvider>
+            <TodayQueryScope />
             <CurrentLearningProfileProvider>
-              {children}
+              <TopicPracticeProvider>{children}</TopicPracticeProvider>
             </CurrentLearningProfileProvider>
           </AuthProvider>
           <Toaster />

@@ -1,4 +1,4 @@
-import { LearningTopics } from "@/features/learning-topics/components/learning-topics"
+import { TopicPracticeSetup } from "@/features/learning-topics/components/learning-topic-practice"
 export const metadata = { title: "Luyện đọc theo chủ đề" }
 export default async function Page({
   params,
@@ -6,5 +6,5 @@ export default async function Page({
   params: Promise<{ topicCode: string }>
 }) {
   const { topicCode } = await params
-  return <LearningTopics topicCode={topicCode} practice />
+  return <TopicPracticeSetup topicCode={topicCode} />
 }

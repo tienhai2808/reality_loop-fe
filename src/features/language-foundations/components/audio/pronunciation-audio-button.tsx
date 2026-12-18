@@ -36,38 +36,45 @@ export function PronunciationAudioButton({
   label,
   compact = false,
   scope = "",
+  purpose = "pronunciation",
 }: {
   url: string | null
   label: string
   compact?: boolean
   scope?: string
+  purpose?: "pronunciation" | "listening"
 }) {
-  if (!url) return null
-  try {
-    const parsed = new URL(url)
-    if (parsed.protocol !== "https:" || parsed.username || parsed.password)
-      return null
-  } catch {
-    return null
-  }
+  if (!url || !isPlayableAudioUrl(url)) return null
   return (
     <AudioPlaybackButton
       key={`${scope}:${url}`}
       url={url}
       label={label}
       compact={compact}
+      purpose={purpose}
     />
   )
+}
+
+export function isPlayableAudioUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url)
+    return parsed.protocol === "https:" && !parsed.username && !parsed.password
+  } catch {
+    return false
+  }
 }
 
 function AudioPlaybackButton({
   url,
   label,
   compact,
+  purpose,
 }: {
   url: string
   label: string
   compact: boolean
+  purpose: "pronunciation" | "listening"
 }) {
   const [state, setState] = useState<
     "idle" | "loading" | "playing" | "paused" | "error"
@@ -165,7 +172,8 @@ function AudioPlaybackButton({
   }
 
   const running = state === "loading" || state === "playing"
-  const title = `${running ? "Tạm dừng" : state === "paused" ? "Tiếp tục phát" : state === "error" ? "Thử phát lại" : "Nghe phát âm"}: ${label}`
+  const playLabel = purpose === "listening" ? "Phát âm thanh" : "Nghe phát âm"
+  const title = `${running ? "Tạm dừng" : state === "paused" ? "Tiếp tục phát" : state === "error" ? "Thử phát lại" : playLabel}: ${label}`
   return (
     <div className={cn("min-w-0", compact ? "self-center" : "space-y-2")}>
       <Button
@@ -204,7 +212,7 @@ function AudioPlaybackButton({
                   ? "Tiếp tục phát"
                   : state === "error"
                     ? "Phát lại"
-                    : "Nghe phát âm"}
+                    : playLabel}
           </span>
         ) : null}
       </Button>

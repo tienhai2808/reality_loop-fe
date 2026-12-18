@@ -39,15 +39,17 @@ export function PracticeSessionView({
 }) {
   const { state } = useAuth()
   const handoff = usePracticeHandoff()
+  const resumeLatest = useSearchParams().get("resume") === "1"
   if (state.status !== "authenticated") return null
   const initial =
+    !resumeLatest &&
     handoff.detail?.session.learningProfileId === profileId &&
     handoff.detail.session.id === sessionId
       ? handoff.detail
       : null
   return (
     <SessionContent
-      key={`${state.user.id}:${state.sessionId}:${profileId}:${sessionId}`}
+      key={`${state.user.id}:${state.sessionId}:${profileId}:${sessionId}:${resumeLatest}`}
       profileId={profileId}
       sessionId={sessionId}
       initial={initial}

@@ -1,3 +1,7 @@
+import {
+  getTodayQueryOwner,
+  invalidateTodayForLearningPath,
+} from "@/features/today/model/today-query-state"
 import { z } from "zod"
 import { authenticatedFetch } from "@/features/auth/api/authenticated-fetch"
 import {
@@ -28,6 +32,7 @@ async function request<T>(
   method = "GET",
   body?: RecordVocabularyReview
 ): Promise<T> {
+  const todayOwner = getTodayQueryOwner()
   try {
     const response = await authenticatedFetch(
       `${env.NEXT_PUBLIC_API_BASE_URL}/learning-profiles${path}`,
@@ -68,6 +73,7 @@ async function request<T>(
         problem?.traceId
       )
     }
+    if (method !== "GET") invalidateTodayForLearningPath(path, todayOwner)
     const value: unknown = await response.json()
     const parsed = schema.safeParse(value)
     if (!parsed.success)

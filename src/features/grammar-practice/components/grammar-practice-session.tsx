@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import { Fragment, useCallback, useEffect, useRef, useState } from "react"
 import { ArrowLeft, History, Play, Sparkles } from "lucide-react"
 import { motion } from "motion/react"
@@ -52,15 +53,17 @@ export function GrammarPracticeSession({
 }) {
   const { state } = useAuth()
   const handoff = useGrammarPracticeHandoff()
+  const resumeLatest = useSearchParams().get("resume") === "1"
   if (state.status !== "authenticated") return null
   const initial =
+    !resumeLatest &&
     handoff.detail?.session.learningProfileId === profileId &&
     handoff.detail.session.id === sessionId
       ? handoff.detail
       : null
   return (
     <SessionContent
-      key={`${state.user.id}:${state.sessionId}:${profileId}:${sessionId}`}
+      key={`${state.user.id}:${state.sessionId}:${profileId}:${sessionId}:${resumeLatest}`}
       profileId={profileId}
       sessionId={sessionId}
       initial={initial}

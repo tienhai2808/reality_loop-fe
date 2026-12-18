@@ -1,3 +1,7 @@
+import {
+  getTodayQueryOwner,
+  invalidateTodayForLearningPath,
+} from "@/features/today/model/today-query-state"
 import { z } from "zod"
 import { authenticatedFetch } from "@/features/auth/api/authenticated-fetch"
 import {
@@ -24,6 +28,7 @@ export async function requestLearningProgress<T>(
   signal: AbortSignal,
   body?: RecordProgressRequest
 ): Promise<T> {
+  const todayOwner = getTodayQueryOwner()
   try {
     const response = await authenticatedFetch(
       `${env.NEXT_PUBLIC_API_BASE_URL}/learning-profiles${path}`,
@@ -63,6 +68,7 @@ export async function requestLearningProgress<T>(
         problem?.traceId
       )
     }
+    if (body) invalidateTodayForLearningPath(path, todayOwner)
     const value: unknown = await response.json()
     const parsed = schema.safeParse(value)
     if (!parsed.success)

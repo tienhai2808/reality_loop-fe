@@ -2,17 +2,11 @@ import { z } from "zod"
 import {
   catalogPageQuery,
   getFoundationContent,
-  requestFoundationContent,
 } from "@/features/language-foundations/api/language-foundations-api"
 import {
   learningTopicSummarySchema,
   learningTopicDetailSchema,
   learningTopicItemPageSchema,
-  topicPracticeRequestSchema,
-  topicPracticeResponseSchema,
-  topicPracticeCheckRequestSchema,
-  topicPracticeCheckResponseSchema,
-  type TopicPracticeCheckRequest,
 } from "./learning-topics-schemas"
 
 const base = (language: string) =>
@@ -60,42 +54,5 @@ export function listLearningTopicItems(
     catalogPageQuery(100, after),
     learningTopicItemPageSchema,
     signal
-  )
-}
-export function generateTopicPractice(
-  language: string,
-  topic: string,
-  questionCount: number,
-  signal: AbortSignal
-) {
-  return requestFoundationContent(
-    `${topicPath(language, topic)}/practice`,
-    new URLSearchParams(),
-    topicPracticeResponseSchema.refine(
-      (value) => value.items.length === questionCount
-    ),
-    signal,
-    topicPracticeRequestSchema.parse({ questionCount })
-  )
-}
-export function checkTopicPractice(
-  language: string,
-  topic: string,
-  payload: TopicPracticeCheckRequest,
-  signal: AbortSignal
-) {
-  const body = topicPracticeCheckRequestSchema.parse(payload)
-  return requestFoundationContent(
-    `${topicPath(language, topic)}/practice/check`,
-    new URLSearchParams(),
-    topicPracticeCheckResponseSchema.refine(
-      (result) =>
-        result.items.length === body.answers.length &&
-        result.items.every((item) =>
-          body.answers.some((answer) => answer.itemId === item.itemId)
-        )
-    ),
-    signal,
-    body
   )
 }

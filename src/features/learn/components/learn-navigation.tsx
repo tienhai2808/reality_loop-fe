@@ -8,7 +8,9 @@ import {
   Speech,
   TextQuote,
   NotebookText,
+  BookText,
 } from "lucide-react"
+import { readingMessages } from "@/features/reading/messages"
 import { languageLabel } from "@/features/learning-profile/lib/language-options"
 import { useCurrentLearningProfile } from "@/features/learning-profile/hooks/use-current-learning-profile"
 import { cn } from "@/lib/utils"
@@ -29,6 +31,12 @@ const sections = [
   },
   { label: "Ngữ pháp", href: "/learn/grammar", aliases: [], icon: TextQuote },
   { label: "Chủ đề", href: "/learn/topics", aliases: [], icon: NotebookText },
+  {
+    label: readingMessages.navigation,
+    href: "/learn/reading",
+    aliases: [],
+    icon: BookText,
+  },
 ]
 
 export function LearnNavigation() {

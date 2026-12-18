@@ -117,6 +117,16 @@ You can keep one profile per target language and select one current profile. Cre
 
 Deleting the current profile leaves no current selection. Choose an existing profile or create a new one to continue. If profile creation has an unknown network result, refresh the profile list before trying again.
 
+## Today
+
+**Hôm nay** is the authenticated home route (`/`). One aggregated request, `GET /learning-profiles/{profileId}/today?continueLimit=5`, supplies review availability, the combined unfinished-session preview, and cumulative Writing System, Grammar, Topic Reading, and Listening statistics. Empty states and disabled catalogs use the server response; failed requests never become fabricated zero statistics.
+
+Review opens the existing Vocabulary Review queue. Continue links preserve the owning profile and load fresh session details in the four existing practice screens. Additional unfinished sessions open module histories filtered to InProgress; Today has no cursor, session mutations, or audio loading.
+
+Successful vocabulary, study/progress, practice, and profile mutations mark all Today variants for the affected profile stale. Only visible Today reads data, with refresh on return, window focus, and explicit reload. Profile/user changes cancel obsolete requests, Retry-After is respected, and logout clears personal state. Statistics are cumulative, with catalog completion kept separate from practice accuracy; no daily counters or combined mastery score are inferred.
+
+Today requires the deployed backend endpoint and existing learning-module migrations. It adds no migration or audio-initialization requirement. Frontend work does not run backend deployment commands.
+
 ## Language Foundations
 
 Open **Language Foundations** from the sidebar, user menu, or command palette (`/learn`). Browse the API-backed language catalog, or open **Writing systems** for your current Learning Profile (`/learn/writing-systems`). Catalog browsing doesn't change your profile.
@@ -207,11 +217,29 @@ Answers and explicit End practice share the existing practice session coordinato
 
 Open **Học → Chủ đề** (`/learn/topics`) to discover published topics. Topic detail routes at `/learn/topics/{topicCode}` show introductions, reading rules, and reference tables with alternative readings and available audio. Content comes from the backend; reference tables follow every opaque `after` cursor using batches of 100 items.
 
-Practice at `/learn/topics/{topicCode}/practice` generates a batch only after an explicit action. Choose a reading for every item, then submit all selected texts with their original item and vocabulary revisions. The server grades the batch. A conflict discards outdated questions and reloads topic content; temporary check failures can retry the unchanged answer batch. Practice is held in screen memory, so reload starts at setup.
+Practice setup at `/learn/topics/{topicCode}/practice` uses the active LearningProfile’s server-provided options, available source count, and question-count limits. Starting is explicit. A UUID and immutable creation payload are saved before POST in user/profile-scoped browser metadata containing no tokens. Uncertain starts replay that exact payload, including after reload; explicitly starting another attempt gets a new UUID. Pending metadata is cleared on logout.
 
-Requests use the current LearningProfile's target language and exact explanation locale. Links preserve catalog language via `?language=...`; browsing leaves the current profile unchanged. These exercises do not record learning progress or practice history.
+Saved sessions have stable URLs at `/learn/topics/practice/{profileId}/{sessionId}`. They retain their original profile and question snapshots even when the active profile changes or the topic is unpublished. Each explicit answer sends its zero-based option index and latest server session version. The shared practice coordinator serializes answers and confirmed abandonment, and reconciles conflicts or uncertain outcomes by reloading saved state. Final feedback remains visible before results. Leaving a session keeps it available to resume.
 
-The supplied backend rollout notes list `20261202113624_AddNumberLearningTopics` and `20261202121556_AddTimeAndCalendarLearningTopics` as pending for the application database. Backend deployment must apply them before the published topics are available.
+History at `/learn/topics/history` supports topic/status filters and opaque `before` cursors. Overall and per-topic statistics come from the three read-only progress APIs; progress pages use independent opaque `after` cursors. Completion and its `progressRecordedAt` receipt are recorded by the backend. Abandoned sessions remain reviewable and keep unanswered answers hidden. The frontend does not write progress or calculate aggregate scores from loaded history.
+
+The six `/learning-profiles/{profileId}/learning-topic-practice` endpoints (options, create/list/detail sessions, answer, abandon) and three `/learning-profiles/{profileId}/learning-topic-progress` endpoints (summary, list, topic detail) replace the former stateless language-scoped practice/check integration. Catalog, reading rules, reference pagination, and audio remain unchanged. Browsing another catalog language does not change the active profile.
+
+Deployment dependency: the supplied backend notes say migration `20261206043018_AddLearningTopicPracticeAndProgress` has been verified in an isolated database but is pending in the application database. Backend deployment must apply it before these APIs work; the frontend does not run migrations or fall back to stateless practice. These practice APIs do not require audio initialization.
+
+### Listening Practice & Progress
+
+From a Learning Topic, choose **Luyện nghe** (`/learn/topics/{topicCode}/listening`). Availability, `canStart`, and question limits come from the listening options API; reading availability is separate. Questions play their exact saved audio URL and offer written-form choices. Written prompts, terms, and optional readings are shown only after server-confirmed answers.
+
+Saved listening sessions use `/learn/topics/listening/sessions/{profileId}/{sessionId}` and keep their original LearningProfile, question snapshots, option order, and audio URLs. Resume from the topic or `/learn/topics/listening/history`; history supports status/topic filters and opaque `before` pagination. Leaving preserves the session; ending early requires confirmation. Results retain final-answer feedback, submitted answers, replay controls, and separate unanswered counts.
+
+Listening reuses the existing authenticated transport, practice session coordinator, multiple-choice UI, pending-start recovery, and shared on-demand audio player. Creation saves one UUID and immutable payload before POST, scoped by user, profile, and listening mode. Uncertain retries reuse them across reloads; logout clears pending metadata. Answers and abandonment serialize using the latest server session version and reconcile conflicts or uncertain outcomes with GET before another explicit action.
+
+Listening statistics use the nine listening practice/progress endpoints under `/learning-profiles/{profileId}/listening-practice` and `/listening-topic-progress`. Summary, topic detail, and independently paginated progress (`after`) come from the backend. Only completed sessions contribute. Listening progress/invalidation stays separate from reading and other learning progress; the frontend sends no progress mutations.
+
+Audio loads only after a click, permits repeated playback, and stops the previous clip when another starts, the question changes, the route changes, or the active profile changes. Playback failures offer an explicit retry while preserving the session and local answer selection. Public media requests contain no application JWTs or storage credentials. Existing **Nguồn âm thanh** attribution remains available. Listening has no microphone, AI, TTS, client-side grading, or fabricated replacement audio.
+
+Deployment requires backend migration `20261208025557_AddListeningPracticeAndProgress` and eligible vocabulary with accessible audio URLs. Supplied backend notes say isolated infrastructure was verified, while the application's database/R2 were not changed by that backend task. Migration alone does not initialize audio. If foundational audio initialization already succeeded, no new audio bundle is needed. Frontend development must not run backend migrations, audio initialization, or R2 commands.
 
 ## Foundational Audio
 

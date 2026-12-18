@@ -1,9 +1,17 @@
 "use client"
 
-import { useEffect, useRef, useState, useId } from "react"
-import { Loader2, Play } from "lucide-react"
-import { motion } from "motion/react"
-import { Button } from "@/components/ui/button"
+import Link from "next/link"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
+import {
+  ArrowLeft,
+  BookOpenText,
+  Headphones,
+  History,
+  Loader2,
+  Play,
+} from "lucide-react"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Select,
   SelectContent,
@@ -11,611 +19,619 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useAuth } from "@/features/auth/hooks/use-auth"
+import { useCurrentLearningProfile } from "@/features/learning-profile/hooks/use-current-learning-profile"
+import { useCatalogResource } from "@/features/language-foundations/hooks/use-catalog"
 import {
   CatalogFeedback,
   CatalogLoading,
+  ContentUnavailable,
 } from "@/features/language-foundations/components/catalog-feedback"
 import {
   FoundationsError,
   normalizeFoundationsError,
 } from "@/features/language-foundations/api/language-foundations-errors"
-import { cn } from "@/lib/utils"
 import {
-  checkTopicPractice,
-  generateTopicPractice,
-} from "../api/learning-topics-api"
-import type {
-  TopicQuestion,
-  TopicPracticeCheckRequest,
-  TopicPracticeCheckResponse,
-} from "../api/learning-topics-schemas"
-import { LearningTopicResults } from "./learning-topic-results"
-
-type PracticeState =
-  | { phase: "setup"; notice?: string }
-  | { phase: "generating" }
-  | {
-      phase: "answering" | "checking"
-      questions: TopicQuestion[]
-      selections: Record<string, string>
-      index: number
-    }
-  | {
-      phase: "results"
-      questions: TopicQuestion[]
-      result: TopicPracticeCheckResponse
-    }
-
-const COUNT_OPTIONS = [
-  { value: "5", label: "5 câu" },
-  { value: "10", label: "10 câu" },
-] as const
+  topicPracticeModes,
+  topicSetupHref,
+  type TopicPracticeMode,
+  type TopicPracticeOptions,
+} from "../model/topic-practice-modes"
+import {
+  readPendingStarts,
+  savePendingStart,
+  removePendingStart,
+  type PendingTopicStart,
+} from "../model/topic-practice-pending"
+import {
+  useTopicPractice,
+  topicSessionHref,
+  topicHistoryHref,
+} from "../model/topic-practice-context"
+import { TopicProgressDetail } from "./topic-progress"
 
 export function LearningTopicPractice({
   language,
   topicCode,
-  backHref,
-  refreshContent,
-  available,
+  topicId,
+  setup = false,
+  mode = "reading",
 }: {
   language: string
   topicCode: string
-  backHref?: string
-  refreshContent: () => Promise<void>
-  available: boolean
+  topicId?: string
+  setup?: boolean
+  mode?: TopicPracticeMode
 }) {
-  const [state, setState] = useState<PracticeState>({ phase: "setup" })
-  const [questionCount, setQuestionCount] = useState(5)
+  const { state: auth } = useAuth()
+  const { state } = useCurrentLearningProfile()
+  const profile = state.current?.profile
+  if (auth.status !== "authenticated" || !profile) return null
+  if (language !== profile.targetLanguage)
+    return (
+      <p className="text-sm text-muted-foreground">
+        Chọn hồ sơ học ngôn ngữ này trong Cài đặt để luyện và lưu kết quả.
+      </p>
+    )
+  return (
+    <PracticePanel
+      key={`${auth.user.id}:${auth.sessionId}:${profile.id}:${profile.version}:${profile.explanationLanguage}:${topicCode}:${topicId}:${setup}:${mode}`}
+      profileId={profile.id}
+      userId={auth.user.id}
+      topicCode={topicCode}
+      topicId={topicId}
+      setup={setup}
+      mode={mode}
+    />
+  )
+}
+// Setup stays reachable when catalog content has since been unpublished:
+// replaying a pending UUID can still return its existing session.
+export function TopicPracticeSetup({
+  topicCode,
+  mode = "reading",
+}: {
+  topicCode: string
+  mode?: TopicPracticeMode
+}) {
+  const { state } = useCurrentLearningProfile()
+  const search = useSearchParams()
+  const language =
+    search.get("language") ?? state.current?.profile.targetLanguage
+  if (!language) return null
+  return (
+    <div className="max-w-xl space-y-6">
+      <Link
+        className="inline-flex min-h-8 items-center gap-1.5 rounded-sm text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        href={`/learn/topics/${encodeURIComponent(topicCode)}`}
+      >
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        Về chủ đề
+      </Link>
+      <header className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {topicPracticeModes[mode].title}
+        </h1>
+        <p className="text-sm leading-6 text-muted-foreground">
+          Chọn số lượng câu hỏi và bắt đầu phiên luyện tập mới.
+        </p>
+      </header>
+      <LearningTopicPractice
+        language={language}
+        topicCode={topicCode}
+        setup
+        mode={mode}
+      />
+    </div>
+  )
+}
+function PracticePanel({
+  profileId,
+  userId,
+  topicId,
+  topicCode,
+  setup,
+  mode,
+}: {
+  profileId: string
+  userId: string
+  topicId?: string
+  topicCode: string
+  setup: boolean
+  mode: TopicPracticeMode
+}) {
+  const config = topicPracticeModes[mode]
+  const { revision } = useTopicPractice(profileId, mode)
+  const optionsLoader = useCallback(
+    (signal: AbortSignal) => config.getOptions(profileId, signal),
+    [profileId, config]
+  )
+  const resumeLoader = useCallback(
+    (signal: AbortSignal) =>
+      config.list(
+        profileId,
+        { topicCode, status: "InProgress" },
+        null,
+        signal,
+        1
+      ),
+    [profileId, topicCode, config]
+  )
+  const options = useCatalogResource(
+    `topic-options:${mode}:${profileId}`,
+    optionsLoader
+  )
+  const resume = useCatalogResource(
+    `topic-resume:${mode}:${profileId}:${topicCode}:${revision}`,
+    resumeLoader
+  )
+  const option = options.data?.topics.find((topic) =>
+    topicId ? topic.id === topicId : topic.code === topicCode
+  )
+  const progressTopicId = topicId ?? option?.id
+  const Icon = mode === "listening" ? Headphones : BookOpenText
+  return (
+    <section
+      className="flex flex-col justify-between space-y-4 rounded-lg border border-border bg-surface-subtle/40 p-5"
+      aria-label={config.title}
+    >
+      <div className="space-y-4">
+        <h2 className="inline-flex items-center gap-2 text-base font-semibold">
+          <Icon className="size-4 text-primary" aria-hidden="true" />
+          <span>{config.shortLabel}</span>
+        </h2>
+        {progressTopicId ? (
+          <TopicProgressDetail
+            profileId={profileId}
+            topicId={progressTopicId}
+            mode={mode}
+          />
+        ) : null}
+        {options.status === "loading" ? (
+          <CatalogLoading label="Đang tải lựa chọn luyện tập…" />
+        ) : null}
+        <CatalogFeedback
+          error={options.error}
+          onRetry={() => void options.reload()}
+        />
+        {setup ? (
+          <StartForm
+            mode={mode}
+            userId={userId}
+            profileId={profileId}
+            topicCode={topicCode}
+            options={options.data}
+            option={option}
+            refreshOptions={options.reload}
+          />
+        ) : option && options.data ? (
+          option.availableQuestionCount >= options.data.minQuestionCount &&
+          (!("canStart" in option) || option.canStart) ? (
+            <div>
+              <Link
+                className={buttonVariants({ variant: "default", size: "sm" })}
+                href={topicSetupHref(option.code, mode)}
+              >
+                <Play className="size-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {config.shortLabel} · {option.availableQuestionCount} mục có
+                  sẵn
+                </span>
+              </Link>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {mode === "listening"
+                ? "Chưa có đủ câu nghe phù hợp để tạo bài mới. Bạn vẫn có thể mở các bài đã lưu."
+                : "Chưa đủ mục để tạo bài luyện."}
+            </p>
+          )
+        ) : options.status === "ready" ? (
+          <ContentUnavailable title="Chưa có lựa chọn luyện tập">
+            Bạn vẫn có thể xem nội dung và các bài đã lưu.
+          </ContentUnavailable>
+        ) : null}
+        {resume.status === "loading" ? (
+          <CatalogLoading label="Đang kiểm tra bài chưa hoàn thành…" />
+        ) : null}
+        <CatalogFeedback
+          error={resume.error}
+          onRetry={() => void resume.reload()}
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-2.5 pt-1">
+        {resume.data?.items[0] ? (
+          <Link
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+            href={topicSessionHref(profileId, resume.data.items[0].id, mode)}
+          >
+            <Play className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>Tiếp tục bài đang luyện</span>
+          </Link>
+        ) : null}
+        <Link
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+          href={topicHistoryHref(profileId, topicCode, mode)}
+        >
+          <History
+            className="size-4 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <span>Lịch sử {config.shortLabel.toLowerCase()}</span>
+        </Link>
+      </div>
+    </section>
+  )
+}
+function StartForm({
+  mode,
+  userId,
+  profileId,
+  topicCode,
+  options,
+  option,
+  refreshOptions,
+}: {
+  userId: string
+  profileId: string
+  topicCode: string
+  mode: TopicPracticeMode
+  options: TopicPracticeOptions | null
+  option: TopicPracticeOptions["topics"][number] | undefined
+  refreshOptions: () => Promise<void>
+}) {
+  const max =
+    options && option
+      ? Math.min(options.maxQuestionCount, option.availableQuestionCount)
+      : 0
+  const min = options?.minQuestionCount ?? 0
+  const [chosenCount, setCount] = useState<number | null>(null)
+  const count = Math.max(
+    min,
+    Math.min(chosenCount ?? options?.defaultQuestionCount ?? 0, max)
+  )
+  const [newAttempt, setNewAttempt] = useState(false)
+  const [pendingId, setPendingId] = useState<string | null>(null)
+  const [phase, setPhase] = useState<"restoring" | "ready" | "starting">(
+    "restoring"
+  )
+  const [pending, setPending] = useState<PendingTopicStart[]>([])
   const [error, setError] = useState<FoundationsError | null>(null)
   const active = useRef<AbortController | null>(null)
-  const retained = useRef<TopicPracticeCheckRequest | null>(null)
-  const [lockedAnswers, setLockedAnswers] = useState(false)
-  const heading = useRef<HTMLHeadingElement | null>(null)
-  const radioName = useId()
-  const index =
-    state.phase === "answering" || state.phase === "checking"
-      ? state.index
-      : null
+  const config = topicPracticeModes[mode]
+  const { remember, invalidate } = useTopicPractice(profileId, mode)
+  const router = useRouter()
+  const recovered =
+    pending.find((item) => item.payload.requestId === pendingId) ?? pending[0]
   useEffect(() => {
-    heading.current?.focus()
-  }, [index, state.phase])
-  useEffect(
-    () => () => {
-      active.current?.abort()
-      retained.current = null
-    },
-    []
-  )
-
-  async function generate() {
-    if (
-      active.current ||
-      !available ||
-      (error?.retryAt && error.retryAt > Date.now())
-    )
-      return
-    const controller = new AbortController()
-    active.current = controller
-    retained.current = null
-    setLockedAnswers(false)
-    setError(null)
-    setState({ phase: "generating" })
-    try {
-      const batch = await generateTopicPractice(
-        language,
-        topicCode,
-        questionCount,
-        controller.signal
-      )
-      if (!controller.signal.aborted)
-        setState({
-          phase: "answering",
-          questions: batch.items,
-          selections: {},
-          index: 0,
-        })
-    } catch (value) {
-      if (!controller.signal.aborted) {
-        if (normalizeFoundationsError(value).status === 409) {
-          setState({
-            phase: "setup",
-            notice:
-              "Nội dung học đã thay đổi. Hãy xem lại nội dung mới rồi tạo bài luyện khác.",
-          })
-          await refreshContent()
-        } else {
-          handleError(value)
-          setState({ phase: "setup" })
-        }
+    let cancelled = false
+    void Promise.resolve().then(() => {
+      if (cancelled) return
+      try {
+        setPending(readPendingStarts(userId, profileId, topicCode, mode))
+        setPhase("ready")
+      } catch {
+        setError(
+          new FoundationsError(
+            "Cần cho phép lưu trữ cục bộ để khôi phục yêu cầu tạo bài sau khi tải lại."
+          )
+        )
+        setPhase("ready")
       }
-    } finally {
-      if (active.current === controller) active.current = null
+    })
+    return () => {
+      cancelled = true
+      active.current?.abort()
     }
-  }
-  function handleError(value: unknown) {
-    const problem = normalizeFoundationsError(value)
-    const messages: Record<number, string> = {
-      400: "Chưa thể tạo hoặc kiểm tra bài luyện. Hãy kiểm tra số câu hoặc tạo một bài mới; chủ đề có thể chưa đủ lựa chọn phù hợp.",
-      404: "Chủ đề hoặc một số mục luyện hiện không còn khả dụng.",
-      413: "Bài gửi vượt giới hạn dung lượng. Hãy tạo bài mới với ít câu hơn.",
-    }
-    setError(
-      new FoundationsError(
-        messages[problem.status ?? 0] ?? problem.message,
-        problem.status,
-        problem.retryAt,
-        problem.traceId
-      )
-    )
-  }
-  async function check() {
+  }, [userId, profileId, topicCode, mode])
+  const available =
+    !!options &&
+    !!option &&
+    (!("canStart" in option) || option.canStart) &&
+    max >= min
+  async function start(retry = false) {
     if (
       active.current ||
-      state.phase !== "answering" ||
+      phase !== "ready" ||
+      pending.some((item) => item.retryAt && item.retryAt > Date.now()) ||
       (error?.retryAt && error.retryAt > Date.now())
     )
       return
-    const payload = retained.current ?? {
-      answers: state.questions.map((question) => ({
-        itemId: question.itemId,
-        answer: state.selections[question.itemId],
-        version: question.version,
-        vocabularyVersion: question.vocabularyVersion,
-      })),
-    }
-    if (payload.answers.some((answer) => typeof answer.answer !== "string"))
+    if (
+      !retry &&
+      ((!newAttempt && recovered) ||
+        !available ||
+        !option ||
+        !options ||
+        count < min ||
+        count > max)
+    )
       return
-    retained.current = payload
-    setLockedAnswers(true)
+    const operation: PendingTopicStart | undefined = retry
+      ? recovered
+      : {
+          profileId,
+          payload: {
+            requestId: crypto.randomUUID(),
+            topicCode: option?.code ?? topicCode,
+            questionCount: count,
+          },
+          createdAt: Date.now(),
+        }
+    if (!operation || (operation.retryAt && operation.retryAt > Date.now()))
+      return
+    try {
+      savePendingStart(userId, operation, mode)
+    } catch {
+      setError(
+        new FoundationsError(
+          "Không lưu được yêu cầu tạo bài. Hãy cho phép lưu trữ cục bộ rồi thử lại."
+        )
+      )
+      return
+    }
+    setPendingId(operation.payload.requestId)
+    setNewAttempt(false)
+    setPending((previous) =>
+      previous.some(
+        (item) => item.payload.requestId === operation.payload.requestId
+      )
+        ? previous
+        : [...previous, operation]
+    )
     const controller = new AbortController()
     active.current = controller
+    setPhase("starting")
     setError(null)
-    setState({ ...state, phase: "checking" })
     try {
-      const result = await checkTopicPractice(
-        language,
-        topicCode,
-        payload,
+      const detail = await config.start(
+        operation.profileId,
+        operation.payload,
         controller.signal
       )
       if (controller.signal.aborted) return
-      retained.current = null
-      setLockedAnswers(false)
-      setState({ phase: "results", questions: state.questions, result })
+      try {
+        removePendingStart(userId, operation, mode)
+      } catch {
+        /* Successful replay remains safe if storage cleanup is unavailable. */
+      }
+      setPending((previous) =>
+        previous.filter(
+          (item) => item.payload.requestId !== operation.payload.requestId
+        )
+      )
+      remember(detail)
+      invalidate()
+      router.push(
+        topicSessionHref(operation.profileId, detail.session.id, mode)
+      )
     } catch (value) {
       if (controller.signal.aborted) return
       const problem = normalizeFoundationsError(value)
-      if (problem.status === 409) {
-        retained.current = null
-        setLockedAnswers(false)
-        setState({
-          phase: "setup",
-          notice:
-            "Nội dung học đã thay đổi. Bài cũ đã được bỏ; hãy xem lại nội dung mới rồi tạo bài luyện khác.",
-        })
-        await refreshContent()
+      setError(problem)
+      if ([400, 404, 413].includes(problem.status ?? 0)) {
+        try {
+          removePendingStart(userId, operation, mode)
+          setPending((previous) =>
+            previous.filter(
+              (item) => item.payload.requestId !== operation.payload.requestId
+            )
+          )
+        } catch {
+          /* Keep recoverable metadata if cleanup fails. */
+        }
       } else {
-        handleError(problem)
-        setState(state)
+        const retained = { ...operation, retryAt: problem.retryAt }
+        try {
+          savePendingStart(userId, retained, mode)
+        } catch {
+          /* Original payload was saved before POST. */
+        }
+        setPending((previous) =>
+          previous.map((item) =>
+            item.payload.requestId === operation.payload.requestId
+              ? retained
+              : item
+          )
+        )
       }
+      if (problem.status === 409 || problem.status === 400)
+        void refreshOptions()
+      setPhase("ready")
     } finally {
       if (active.current === controller) active.current = null
     }
   }
-  const busy = state.phase === "generating" || state.phase === "checking"
-  const activeQuestion =
-    state.phase === "answering" || state.phase === "checking"
-      ? state.questions[state.index]
-      : undefined
-  const activeAllAnswered =
-    state.phase === "answering" || state.phase === "checking"
-      ? state.questions.every(
-          (q) => typeof state.selections[q.itemId] === "string"
-        )
-      : false
-
-  useEffect(() => {
-    if (
-      state.phase !== "answering" ||
-      !activeQuestion ||
-      busy ||
-      lockedAnswers
-    ) {
-      return
-    }
-    const currentState = state
-    const currentQuestion = activeQuestion
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (
-        event.defaultPrevented ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.altKey
-      ) {
-        return
-      }
-      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) {
-        return
-      }
-      const target = event.target instanceof Element ? event.target : null
-      if (
-        target &&
-        (target.closest(
-          'a, button, select, textarea, [contenteditable="true"], [role="button"], [role="menuitem"], [role="option"]'
-        ) ||
-          (target instanceof HTMLInputElement && target.type !== "radio"))
-      ) {
-        return
-      }
-
-      const num = Number(event.key)
-      if (
-        /^[1-9]$/.test(event.key) &&
-        num >= 1 &&
-        num <= currentQuestion.options.length
-      ) {
-        event.preventDefault()
-        setState({
-          ...currentState,
-          selections: {
-            ...currentState.selections,
-            [currentQuestion.itemId]: currentQuestion.options[num - 1],
-          },
-        })
-      } else if (event.key === "ArrowLeft" && currentState.index > 0) {
-        event.preventDefault()
-        setState({ ...currentState, index: currentState.index - 1 })
-      } else if (
-        event.key === "ArrowRight" &&
-        currentState.index < currentState.questions.length - 1
-      ) {
-        event.preventDefault()
-        setState({ ...currentState, index: currentState.index + 1 })
-      } else if (event.key === "Enter") {
-        if (currentState.index < currentState.questions.length - 1) {
-          event.preventDefault()
-          setState({ ...currentState, index: currentState.index + 1 })
-        } else if (activeAllAnswered && !error) {
-          event.preventDefault()
-          void check()
-        }
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  })
-
-  if (state.phase === "results")
-    return (
-      <LearningTopicResults
-        questions={state.questions}
-        result={state.result}
-        language={language}
-        backHref={backHref}
-        onAgain={() => void generate()}
-        disabled={busy || !available}
-      />
-    )
-  const question = activeQuestion
-  const answeredCount =
-    state.phase === "answering" || state.phase === "checking"
-      ? state.questions.filter(
-          (q) => typeof state.selections[q.itemId] === "string"
-        ).length
-      : 0
-  const remainingCount =
-    state.phase === "answering" || state.phase === "checking"
-      ? state.questions.length - answeredCount
-      : 0
+  const retryAt = Math.max(0, ...pending.map((item) => item.retryAt ?? 0))
+  const recoveryError =
+    error ??
+    (retryAt
+      ? new FoundationsError("Yêu cầu đang chờ được xác nhận.", null, retryAt)
+      : null)
+  const pendingOptions = pending.map((item, index) => ({
+    value: item.payload.requestId,
+    label: `Yêu cầu ${index + 1} · ${item.payload.questionCount} câu`,
+  }))
+  const countOptions = Array.from(
+    { length: Math.max(0, max - min + 1) },
+    (_, i) => min + i
+  ).map((value) => ({
+    value: String(value),
+    label: `${value} câu`,
+  }))
 
   return (
-    <section
-      className="max-w-2xl space-y-5"
-      aria-label="Luyện đọc theo chủ đề"
-      aria-busy={busy}
-    >
-      <h2
-        ref={heading}
-        tabIndex={-1}
-        className="rounded-sm text-xl font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        Luyện đọc
-      </h2>
-      {state.phase === "setup" && state.notice ? (
-        <p role="status" className="text-sm leading-7 text-muted-foreground">
-          {state.notice}
+    <div className="space-y-5">
+      {phase === "restoring" ? (
+        <CatalogLoading label="Đang kiểm tra yêu cầu chưa xác nhận…" />
+      ) : null}
+      {phase === "starting" ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          Đang mở bài luyện…
         </p>
       ) : null}
-      <CatalogFeedback
-        error={error}
-        onRetry={() => void (retained.current ? check() : generate())}
-      />
-      {busy ? (
-        <CatalogLoading
-          label={
-            state.phase === "generating"
-              ? "Đang tạo bài luyện…"
-              : "Đang kiểm tra đáp án…"
-          }
-        />
-      ) : null}
-      {state.phase === "setup" ? (
-        <div className="max-w-xl space-y-5">
-          <p className="text-sm leading-6 text-muted-foreground">
-            Chọn cách đọc phù hợp cho từng mục rồi gửi toàn bộ bài để xem kết
-            quả chi tiết.
+      {recovered ? (
+        <div className="space-y-3 rounded-lg border border-warning/40 bg-warning-subtle/40 p-4">
+          <p role="status" className="text-sm leading-6 text-foreground">
+            Có yêu cầu tạo bài chưa xác nhận ({recovered.payload.questionCount}{" "}
+            câu). Xác nhận lại để mở đúng bài đã tạo.
           </p>
-          <div className="space-y-2">
-            <label
-              htmlFor="topic-practice-count"
-              className="text-sm font-medium text-foreground"
-            >
-              Số lượng câu hỏi
-            </label>
-            <Select
-              items={COUNT_OPTIONS}
-              value={String(questionCount)}
-              onValueChange={(val) => {
-                if (val) setQuestionCount(Number(val))
-              }}
-              disabled={!available}
-            >
-              <SelectTrigger id="topic-practice-count" className="max-w-xs">
-                <SelectValue placeholder="Chọn số câu" />
-              </SelectTrigger>
-              <SelectContent>
-                {COUNT_OPTIONS.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2 rounded-lg border border-border bg-surface-subtle/50 p-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Thông tin bài luyện
-            </h3>
-            <div className="grid grid-cols-2 gap-3 text-sm">
-              <div>
-                <span className="block text-xs text-muted-foreground">
-                  Hình thức
-                </span>
-                <span className="font-medium text-foreground">
-                  Chấm sau khi hoàn tất
-                </span>
-              </div>
-              <div>
-                <span className="block text-xs text-muted-foreground">
-                  Số lượng
-                </span>
-                <span className="font-medium text-foreground">
-                  {questionCount} câu trắc nghiệm
-                </span>
-              </div>
-            </div>
-          </div>
-          <Button
-            disabled={!available || !!error}
-            onClick={() => void generate()}
-          >
-            <Play className="size-4" aria-hidden="true" />
-            <span>Bắt đầu luyện</span>
-          </Button>
-        </div>
-      ) : null}
-      {question &&
-      (state.phase === "answering" || state.phase === "checking") ? (
-        <div className="space-y-5">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>Tiến độ đã chọn</span>
-              <span className="tabular-nums">
-                {answeredCount} / {state.questions.length} câu
-              </span>
-            </div>
-            <div
-              role="progressbar"
-              aria-label="Số câu đã chọn đáp án"
-              aria-valuenow={answeredCount}
-              aria-valuemin={0}
-              aria-valuemax={state.questions.length}
-              className="h-2 w-full overflow-hidden rounded-full bg-muted"
-            >
-              <div
-                className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out motion-reduce:transition-none"
-                style={{
-                  width: `${(answeredCount / Math.max(state.questions.length, 1)) * 100}%`,
+          {pending.length > 1 ? (
+            <div className="space-y-2">
+              <label
+                htmlFor="topic-pending-request"
+                className="text-sm font-medium text-foreground"
+              >
+                Yêu cầu đã lưu
+              </label>
+              <Select
+                items={pendingOptions}
+                value={recovered.payload.requestId}
+                onValueChange={(value) => {
+                  if (!value) return
+                  setPendingId(value)
+                  setNewAttempt(false)
+                  if (!error?.retryAt) setError(null)
                 }}
-              />
-            </div>
-          </div>
-
-          <nav
-            aria-label="Danh sách câu hỏi"
-            className="flex flex-wrap gap-1.5"
-          >
-            {state.questions.map((item, idx) => {
-              const isCurrent = idx === state.index
-              const isAnswered = typeof state.selections[item.itemId] === "string"
-              return (
-                <button
-                  key={item.itemId}
-                  type="button"
-                  disabled={busy}
-                  aria-current={isCurrent ? "step" : undefined}
-                  aria-label={`Câu ${idx + 1}${isAnswered ? ", đã chọn" : ", chưa chọn"}`}
-                  onClick={() => setState({ ...state, index: idx })}
-                  className={cn(
-                    "inline-flex size-8 items-center justify-center rounded-md border text-xs font-semibold tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-                    isCurrent
-                      ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                      : isAnswered
-                        ? "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15"
-                        : "border-border bg-surface text-muted-foreground hover:border-border-strong hover:text-foreground"
-                  )}
-                >
-                  {idx + 1}
-                </button>
-              )
-            })}
-          </nav>
-
-          <motion.div
-            key={question.itemId}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
-            className="space-y-4"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-medium text-muted-foreground">
-                Câu {state.index + 1}/{state.questions.length}
-              </p>
-              <span className="hidden text-xs text-muted-foreground/80 sm:inline">
-                Phím tắt:{" "}
-                <kbd className="rounded border border-border bg-muted/60 px-1 py-0.5 font-mono text-[11px]">
-                  1–{question.options.length}
-                </kbd>{" "}
-                chọn ·{" "}
-                <kbd className="rounded border border-border bg-muted/60 px-1 py-0.5 font-mono text-[11px]">
-                  ←/→
-                </kbd>{" "}
-                chuyển câu
-              </span>
-            </div>
-
-            <p className="whitespace-pre-wrap break-words py-2 text-3xl font-medium leading-relaxed text-foreground">
-              {question.displayText}
-            </p>
-
-            <fieldset disabled={busy || lockedAnswers} className="space-y-2.5">
-              <legend className="mb-2 text-base font-medium">
-                Chọn cách đọc đúng
-              </legend>
-              {question.options.map((option, optionIndex) => {
-                const chosen = state.selections[question.itemId] === option
-                return (
-                  <label
-                    key={`${question.itemId}:${optionIndex}`}
-                    className={cn(
-                      "group flex min-h-12 cursor-pointer items-center gap-3.5 rounded-lg border border-border bg-surface px-3.5 py-2.5 text-base outline-none transition-all hover:border-border-strong hover:bg-surface-subtle focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none",
-                      chosen &&
-                        "border-primary bg-primary/5 ring-1 ring-primary shadow-xs",
-                      (busy || lockedAnswers) && "cursor-default opacity-75"
-                    )}
-                  >
-                    <input
-                      className="sr-only"
-                      type="radio"
-                      name={radioName}
-                      checked={chosen}
-                      onChange={() =>
-                        setState({
-                          ...state,
-                          selections: {
-                            ...state.selections,
-                            [question.itemId]: option,
-                          },
-                        })
-                      }
-                    />
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "flex size-6 shrink-0 items-center justify-center rounded-md border text-xs font-semibold tabular-nums transition-colors",
-                        chosen
-                          ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                          : "border-border bg-surface-subtle text-muted-foreground group-hover:border-foreground/30"
-                      )}
-                    >
-                      {optionIndex + 1}
-                    </span>
-                    <span
-                      lang={language}
-                      className={cn(
-                        "min-w-0 flex-1 whitespace-pre-wrap break-words font-medium",
-                        language === "ja" && "font-ja"
-                      )}
-                    >
-                      {option}
-                    </span>
-                  </label>
-                )
-              })}
-            </fieldset>
-          </motion.div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={busy || state.index === 0}
-                onClick={() => setState({ ...state, index: state.index - 1 })}
+                disabled={phase !== "ready"}
               >
-                Câu trước
-              </Button>
-              {state.index < state.questions.length - 1 ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={busy}
-                  onClick={() => setState({ ...state, index: state.index + 1 })}
-                >
-                  Câu tiếp
-                </Button>
-              ) : null}
+                <SelectTrigger id="topic-pending-request">
+                  <SelectValue placeholder="Chọn yêu cầu đã lưu" />
+                </SelectTrigger>
+                <SelectContent>
+                  {pendingOptions.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              {remainingCount > 0 ? (
-                <span className="text-xs text-muted-foreground">
-                  Còn {remainingCount} câu chưa chọn
-                </span>
-              ) : null}
-              <Button
-                type="button"
-                variant={activeAllAnswered ? "default" : "outline"}
-                disabled={
-                  busy || !!error || lockedAnswers || !activeAllAnswered
-                }
-                aria-busy={state.phase === "checking"}
-                onClick={() => void check()}
-              >
-                {state.phase === "checking" ? (
-                  <>
-                    <Loader2
-                      className="size-4 animate-spin"
-                      aria-hidden="true"
-                    />
-                    <span>Đang chấm bài…</span>
-                  </>
-                ) : (
-                  <span>Kiểm tra toàn bộ bài</span>
-                )}
-              </Button>
-            </div>
-          </div>
-
-          {lockedAnswers && !busy && error && error.status !== 429 ? (
+          ) : null}
+          {option && options ? (
             <Button
-              variant="ghost"
+              variant="outline"
+              size="sm"
+              disabled={phase !== "ready"}
               onClick={() => {
-                if (error.retryAt && error.retryAt > Date.now()) return
-                retained.current = null
-                setLockedAnswers(false)
-                setError(null)
-                setState({ phase: "setup" })
+                setNewAttempt((value) => !value)
+                if (!error?.retryAt) setError(null)
               }}
             >
-              Bỏ bài này, chọn bài mới
+              {newAttempt ? "Quay lại yêu cầu đã lưu" : "Tạo một bài khác"}
             </Button>
           ) : null}
         </div>
       ) : null}
-    </section>
+      {option ? (
+        <div className="space-y-1">
+          <h3
+            lang={option.translationLocale ?? undefined}
+            className="text-base font-semibold text-foreground"
+          >
+            {option.name}
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            {option.availableQuestionCount} mục có sẵn trong hệ thống
+            {option.isTranslationFallback ? " · Bản dịch dự phòng" : ""}
+          </p>
+        </div>
+      ) : null}
+      {options && option ? (
+        <div className="space-y-2">
+          <label
+            htmlFor="topic-session-count"
+            className="text-sm font-medium text-foreground"
+          >
+            Số lượng câu hỏi
+          </label>
+          <Select
+            items={countOptions}
+            value={String(
+              !newAttempt && recovered ? recovered.payload.questionCount : count
+            )}
+            onValueChange={(val) => {
+              if (val) setCount(Number(val))
+            }}
+            disabled={phase !== "ready" || (!!recovered && !newAttempt)}
+          >
+            <SelectTrigger id="topic-session-count">
+              <SelectValue placeholder="Chọn số câu" />
+            </SelectTrigger>
+            <SelectContent>
+              {countOptions.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      ) : null}
+      {option && available ? (
+        <div className="space-y-2 rounded-lg border border-border bg-surface-subtle/50 p-4">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Tóm tắt bài luyện
+          </h4>
+          <div className="grid grid-cols-2 gap-3 text-sm">
+            <div>
+              <span className="block text-xs text-muted-foreground">Chủ đề</span>
+              <span className="font-medium text-foreground">{option.name}</span>
+            </div>
+            <div>
+              <span className="block text-xs text-muted-foreground">
+                Thời gian dự kiến
+              </span>
+              <span className="font-medium text-foreground">
+                ~{Math.max(1, Math.round(count * 0.5))} phút ({count} câu)
+              </span>
+            </div>
+          </div>
+        </div>
+      ) : null}
+      <CatalogFeedback
+        error={recoveryError}
+        onRetry={() => {
+          if (recovered) void start(!newAttempt)
+          else setError(null)
+        }}
+      />
+      {!available && !recovered ? (
+        <p className="text-sm text-muted-foreground">
+          {mode === "listening"
+            ? "Chưa có đủ câu nghe phù hợp. Các bài nghe đã lưu vẫn có thể tiếp tục từ lịch sử."
+            : "Chưa đủ mục để tạo bài luyện."}
+        </p>
+      ) : null}
+      {!recoveryError ? (
+        <Button
+          disabled={
+            phase !== "ready" || ((!recovered || newAttempt) && !available)
+          }
+          aria-busy={phase === "starting"}
+          onClick={() => void start(!!recovered && !newAttempt)}
+        >
+          {phase === "starting" ? (
+            <>
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              <span>Đang tạo bài…</span>
+            </>
+          ) : recovered && !newAttempt ? (
+            <span>Xác nhận yêu cầu đã lưu</span>
+          ) : (
+            <>
+              <Play className="size-4" aria-hidden="true" />
+              <span>Bắt đầu luyện</span>
+            </>
+          )}
+        </Button>
+      ) : null}
+      {error?.status === 409 && recovered ? (
+        <p className="text-sm text-muted-foreground">
+          Lựa chọn đã được tải lại. Yêu cầu cũ vẫn giữ nguyên; bạn có thể xem
+          lịch sử để kiểm tra kết quả.
+        </p>
+      ) : null}
+    </div>
   )
 }
