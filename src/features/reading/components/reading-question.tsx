@@ -17,9 +17,23 @@ export function ReadingQuestion({
   disabled,
   onSelect,
 }: {
-  question: Question
+  question: Pick<
+    Question,
+    "id" | "prompt" | "options" | "translationLocale"
+  > & { isTranslationFallback?: boolean }
   selected: number | undefined
-  result: ReadingResultItem | undefined
+  result:
+    | Pick<
+        ReadingResultItem,
+        | "selectedOptionIndex"
+        | "correctOptionIndex"
+        | "isCorrect"
+        | "selectedAnswer"
+        | "correctAnswer"
+        | "explanation"
+        | "translationLocale"
+      >
+    | undefined
   disabled: boolean
   onSelect: (index: number) => void
 }) {
@@ -148,7 +162,7 @@ export function ReadingQuestion({
               ) : wrong ? (
                 <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 text-xs font-medium text-warning">
                   <Minus className="size-4" aria-hidden="true" />
-                  <span>Đã chọn</span>
+                  <span>{messages.selected}</span>
                 </span>
               ) : null}
             </label>
@@ -157,7 +171,7 @@ export function ReadingQuestion({
       </fieldset>
       <ReadingTranslationNote
         locale={question.translationLocale}
-        fallback={question.isTranslationFallback}
+        fallback={question.isTranslationFallback ?? false}
       />
       {result ? (
         <section
@@ -179,6 +193,18 @@ export function ReadingQuestion({
               ? `✓ ${messages.correct}`
               : `${messages.incorrect}. ${messages.correctAnswer}: ${result.correctAnswer}`}
           </p>
+          <dl className="space-y-2 text-sm leading-7">
+            <div>
+              <dt className="text-muted-foreground">{messages.yourAnswer}</dt>
+              <dd lang={result.translationLocale}>{result.selectedAnswer}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">
+                {messages.correctAnswer}
+              </dt>
+              <dd lang={result.translationLocale}>{result.correctAnswer}</dd>
+            </div>
+          </dl>
           <div className="space-y-2 rounded-lg border border-border/80 bg-surface-subtle p-4 text-sm">
             <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               <Sparkles className="size-3.5 text-primary" aria-hidden="true" />

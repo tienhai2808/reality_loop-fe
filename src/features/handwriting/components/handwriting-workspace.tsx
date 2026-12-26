@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { useCurriculumSource } from "@/features/curriculum/model/curriculum-source-context"
+import { curriculumMessages } from "@/features/curriculum/messages"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/features/auth/hooks/use-auth"
 import { useCurrentLearningProfile } from "@/features/learning-profile/hooks/use-current-learning-profile"
@@ -73,6 +75,11 @@ function WorkspaceContent({
   locale: string
   characterCode: string | null
 }) {
+  const curriculum = useCurriculumSource()
+  const curriculumTemplate =
+    curriculum?.activity?.kind === "HandwritingPractice"
+      ? curriculum.activity.source?.templateId
+      : null
   const templates = useHandwritingTemplates(profileId, systemCode)
   const metadataLoader = useCallback(
     (signal: AbortSignal) =>
@@ -138,6 +145,14 @@ function WorkspaceContent({
     active.current = controller
     setPhase("template")
     try {
+      const activity = await curriculum?.prepare(
+        "HandwritingPractice",
+        systemCode,
+        null,
+        controller.signal
+      )
+      if (activity && activity.source?.templateId !== templateId)
+        throw new FoundationsError(curriculumMessages.templateChanged, 409)
       const cached = key
         ? undefined
         : positions.find(
@@ -154,6 +169,16 @@ function WorkspaceContent({
           controller.signal
         ))
       if (controller.signal.aborted) return
+      if (
+        activity &&
+        (detail.template.reference.writingSystemItemId !==
+          activity.bindings.writingSystemItemId ||
+          detail.template.reference.revision !==
+            activity.source?.templateRevision ||
+          detail.template.version !== activity.source?.templateVersion ||
+          detail.template.itemCode !== activity.source?.relatedCode)
+      )
+        throw new FoundationsError(curriculumMessages.templateChanged, 409)
       if (detail.drawingFormatVersion !== 1)
         throw new FoundationsError(
           "Phiên bản này chưa hỗ trợ chỉnh sửa mẫu nét này.",
@@ -337,6 +362,16 @@ function WorkspaceContent({
         {templates.status === "loading" ? (
           <CatalogLoading label="Đang tải chữ mẫu…" />
         ) : null}
+        {curriculumTemplate ? (
+          <Button
+            variant="outline"
+            className="min-h-11"
+            disabled={busy || !policy || positions.length > 0 || !!error}
+            onClick={() => void choose(curriculumTemplate)}
+          >
+            {curriculumMessages.exactTemplate}
+          </Button>
+        ) : null}
         {templates.error?.status === 404 ||
         (templates.status === "ready" && !templates.data.items.length) ? (
           <ContentUnavailable title="Bảng chữ này chưa có mẫu luyện viết">
@@ -353,7 +388,9 @@ function WorkspaceContent({
             }
           />
         )}
-        {templates.data?.items.length && templates.error?.status !== 404 ? (
+        {!curriculumTemplate &&
+        templates.data?.items.length &&
+        templates.error?.status !== 404 ? (
           <section className="space-y-3" aria-label="Chọn chữ để luyện viết">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="mr-1 text-sm font-medium">
@@ -387,7 +424,9 @@ function WorkspaceContent({
             </div>
           </section>
         ) : null}
-        {templates.data?.nextCursor && !templates.error ? (
+        {!curriculumTemplate &&
+        templates.data?.nextCursor &&
+        !templates.error ? (
           <Button
             variant="outline"
             disabled={templates.loadingMore || busy}
@@ -440,7 +479,13 @@ function WorkspaceContent({
             drawing={currentPosition.strokes}
             position={positionIndex}
             policy={policy}
-            templates={templates.data?.items ?? []}
+            templates={
+              templates.data?.items.filter(
+                (template) =>
+                  !curriculumTemplate ||
+                  template.reference.id === curriculumTemplate
+              ) ?? []
+            }
             pointBudget={
               policy.maximumTotalPoints -
               (totalPoints -
@@ -531,7 +576,11 @@ function WorkspaceContent({
                       </p>
                     </div>
                     <Link
-                      href={handwritingAttemptHref(profileId, attempt.id)}
+                      href={
+                        curriculum?.href(
+                          handwritingAttemptHref(profileId, attempt.id)
+                        ) ?? handwritingAttemptHref(profileId, attempt.id)
+                      }
                       className={buttonVariants({
                         variant: "outline",
                         size: "sm",

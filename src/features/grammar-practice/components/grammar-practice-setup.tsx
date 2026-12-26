@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { ArrowLeft, History, Loader2, Play } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { useCurriculumSource } from "@/features/curriculum/model/curriculum-source-context"
+import { activityQuestionPolicy } from "@/features/curriculum/model/curriculum-navigation"
 import {
   Select,
   SelectContent,
@@ -129,6 +131,8 @@ function SetupContent({
   profileId: string
   pointCode: string
 }) {
+  const curriculum = useCurriculumSource()
+  const policy = activityQuestionPolicy(curriculum?.activity ?? null)
   const loader = useCallback(
     (signal: AbortSignal) => getGrammarPracticeOptions(profileId, signal),
     [profileId]
@@ -159,7 +163,19 @@ function SetupContent({
         onRetry={() => void options.reload()}
       />
       {options.data ? (
-        <StartForm options={options.data} pointCode={pointCode} />
+        <StartForm
+          options={
+            policy
+              ? {
+                  ...options.data,
+                  minQuestionCount: policy.min,
+                  maxQuestionCount: policy.max,
+                  defaultQuestionCount: policy.defaultCount,
+                }
+              : options.data
+          }
+          pointCode={pointCode}
+        />
       ) : null}
     </div>
   )
@@ -171,6 +187,7 @@ function StartForm({
   options: GrammarPracticeOptions
   pointCode: string
 }) {
+  const curriculum = useCurriculumSource()
   const [point, setPoint] = useState(pointCode)
   const initialAvailable = pointCode
     ? (options.grammarPoints.find((point) => point.code === pointCode)
@@ -232,6 +249,12 @@ function StartForm({
     setPhase("starting")
     setHistoryChecked(false)
     try {
+      await curriculum?.prepare(
+        "GrammarPractice",
+        point,
+        count,
+        controller.signal
+      )
       const detail = await startGrammarPractice(
         options.learningProfileId,
         { questionCount: count, ...(point ? { grammarPointCode: point } : {}) },
@@ -239,9 +262,11 @@ function StartForm({
       )
       if (controller.signal.aborted) return
       remember(detail)
-      router.push(
-        grammarSessionHref(options.learningProfileId, detail.session.id)
+      const href = grammarSessionHref(
+        options.learningProfileId,
+        detail.session.id
       )
+      router.push(curriculum?.href(href) ?? href)
     } catch (value) {
       if (controller.signal.aborted) return
       const problem = normalizeFoundationsError(value)
@@ -249,6 +274,8 @@ function StartForm({
       setPhase(
         problem.status === null || problem.status >= 500 ? "uncertain" : "idle"
       )
+      if (problem.status === 404 || problem.status === 409)
+        void curriculum?.reload()
     } finally {
       if (active.current === controller) active.current = null
     }
@@ -325,7 +352,7 @@ function StartForm({
               )
             }
           }}
-          disabled={phase === "starting"}
+          disabled={phase === "starting" || !!curriculum}
         >
           <SelectTrigger id="grammar-practice-point">
             <SelectValue placeholder="Chọn nội dung luyện" />
@@ -347,37 +374,39 @@ function StartForm({
         {available} câu hỏi có sẵn trong hệ thống
       </p>
 
-      <div className="space-y-2">
-        <label
-          htmlFor="grammar-practice-count"
-          className="text-sm font-medium text-foreground"
-        >
-          Số lượng câu hỏi
-        </label>
-        <Select
-          items={countOptions}
-          value={String(count)}
-          onValueChange={(val) => {
-            if (val) setCount(Number(val))
-          }}
-          disabled={phase === "starting"}
-        >
-          <SelectTrigger id="grammar-practice-count">
-            <SelectValue placeholder="Chọn số câu" />
-          </SelectTrigger>
-          <SelectContent>
-            {countOptions.map((opt) => (
-              <SelectItem
-                key={opt.value}
-                value={opt.value}
-                disabled={opt.disabled}
-              >
-                {opt.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      {countOptions.length > 1 ? (
+        <div className="space-y-2">
+          <label
+            htmlFor="grammar-practice-count"
+            className="text-sm font-medium text-foreground"
+          >
+            Số lượng câu hỏi
+          </label>
+          <Select
+            items={countOptions}
+            value={String(count)}
+            onValueChange={(val) => {
+              if (val) setCount(Number(val))
+            }}
+            disabled={phase === "starting"}
+          >
+            <SelectTrigger id="grammar-practice-count">
+              <SelectValue placeholder="Chọn số câu" />
+            </SelectTrigger>
+            <SelectContent>
+              {countOptions.map((opt) => (
+                <SelectItem
+                  key={opt.value}
+                  value={opt.value}
+                  disabled={opt.disabled}
+                >
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      ) : null}
 
       {valid ? (
         <div className="rounded-lg border border-border bg-surface-subtle/50 p-4 space-y-2.5">

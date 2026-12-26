@@ -5,6 +5,7 @@ import { useState } from "react"
 import {
   ArrowRight,
   BookOpenText,
+  BookText,
   ChevronDown,
   Headphones,
   Languages,
@@ -29,6 +30,7 @@ const kindIcons: Record<TodayPracticeKind, typeof Languages> = {
   Grammar: TextQuote,
   LearningTopic: BookOpenText,
   Listening: Headphones,
+  Reading: BookText,
 }
 
 export function TodayContinueLearning({

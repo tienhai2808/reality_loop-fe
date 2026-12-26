@@ -1,4 +1,9 @@
 import {
+  readingSessionHref,
+  readingHistoryHref,
+} from "@/features/reading/model/reading-practice-context"
+import { readingMessages } from "@/features/reading/messages"
+import {
   practiceSessionHref,
   practiceHistoryHref,
 } from "@/features/writing-system-practice/model/practice-handoff"
@@ -15,6 +20,7 @@ export const todayPracticeLabels: Record<TodayPracticeKind, string> = {
   Grammar: "Luyện ngữ pháp",
   LearningTopic: "Luyện đọc theo chủ đề",
   Listening: "Luyện nghe",
+  Reading: readingMessages.practice.title,
 }
 export function todaySessionHref(
   profileId: string,
@@ -27,6 +33,8 @@ export function todaySessionHref(
       return latest(grammarSessionHref(profileId, card.id))
     case "LearningTopic":
       return latest(topicSessionHref(profileId, card.id))
+    case "Reading":
+      return latest(readingSessionHref(profileId, card.id))
     case "Listening":
       return latest(topicSessionHref(profileId, card.id, "listening"))
   }
@@ -49,6 +57,9 @@ export function todayHistoryHref(
       break
     case "LearningTopic":
       base = topicHistoryHref(profileId)
+      break
+    case "Reading":
+      base = readingHistoryHref(profileId)
       break
     case "Listening":
       base = topicHistoryHref(profileId, undefined, "listening")

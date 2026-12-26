@@ -13,6 +13,8 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Popover } from "@base-ui/react/popover"
+import { useCurriculumSource } from "@/features/curriculum/model/curriculum-source-context"
+import { activityQuestionPolicy } from "@/features/curriculum/model/curriculum-navigation"
 import { CatalogFeedback } from "@/features/language-foundations/components/catalog-feedback"
 import {
   FoundationsError,
@@ -40,7 +42,10 @@ export function StartPracticePopover({
   systemName: string
   label?: string
 }) {
-  const [open, setOpen] = useState(false)
+  const curriculum = useCurriculumSource()
+  const [open, setOpen] = useState(
+    curriculum?.activity?.kind === "WritingSystemPractice"
+  )
   const [pending, setPending] = useState(false)
   return (
     <Popover.Root
@@ -84,11 +89,6 @@ export function StartPracticePopover({
   )
 }
 
-const QUESTION_COUNT_OPTIONS = Array.from({ length: 20 }, (_, index) => ({
-  value: String(index + 1),
-  label: `${index + 1} câu`,
-}))
-
 function StartPracticeForm({
   profileId,
   systemCode,
@@ -100,7 +100,17 @@ function StartPracticeForm({
   onPending: (value: boolean) => void
   onClose: () => void
 }) {
-  const [questionCount, setQuestionCount] = useState(10)
+  const curriculum = useCurriculumSource()
+  const policy = activityQuestionPolicy(curriculum?.activity ?? null)
+  const [chosenCount, setQuestionCount] = useState<number | null>(null)
+  const questionCount = chosenCount ?? policy?.defaultCount ?? 10
+  const questionCountOptions = Array.from(
+    { length: policy ? policy.max - policy.min + 1 : 20 },
+    (_, index) => {
+      const value = index + (policy?.min ?? 1)
+      return { value: String(value), label: `${value} câu` }
+    }
+  )
   const [phase, setPhase] = useState<
     "idle" | "starting" | "recovering" | "uncertain"
   >("idle")
@@ -161,6 +171,13 @@ function StartPracticeForm({
     setPhase("starting")
     onPending(true)
     try {
+      if (curriculum?.activity?.kind === "WritingSystemPractice")
+        await curriculum.prepare(
+          "WritingSystemPractice",
+          systemCode,
+          questionCount,
+          controller.signal
+        )
       const detail = await startWritingPractice(
         profileId,
         systemCode,
@@ -170,7 +187,8 @@ function StartPracticeForm({
       if (controller.signal.aborted) return
       remember(detail)
       onClose()
-      router.push(practiceSessionHref(profileId, detail.session.id, character))
+      const href = practiceSessionHref(profileId, detail.session.id, character)
+      router.push(curriculum?.href(href) ?? href)
     } catch (value) {
       if (controller.signal.aborted) return
       const problem = normalizeFoundationsError(value)
@@ -187,6 +205,8 @@ function StartPracticeForm({
       } else {
         setError(problem)
         setPhase("idle")
+        if (problem.status === 404 || problem.status === 409)
+          void curriculum?.reload()
       }
     } finally {
       if (active.current === controller) active.current = null
@@ -246,7 +266,11 @@ function StartPracticeForm({
                             : "outline",
                         size: "sm",
                       })}
-                      href={practiceSessionHref(profileId, session.id)}
+                      href={
+                        curriculum?.href(
+                          practiceSessionHref(profileId, session.id)
+                        ) ?? practiceSessionHref(profileId, session.id)
+                      }
                     >
                       {session.status === "InProgress"
                         ? "Tiếp tục"
@@ -299,33 +323,35 @@ function StartPracticeForm({
         void start()
       }}
     >
-      <div className="space-y-2">
-        <label
-          htmlFor="practice-question-count"
-          className="text-sm font-medium"
-        >
-          Số câu
-        </label>
-        <Select
-          items={QUESTION_COUNT_OPTIONS}
-          value={String(questionCount)}
-          onValueChange={(val) => {
-            if (val) setQuestionCount(Number(val))
-          }}
-          disabled={phase === "starting"}
-        >
-          <SelectTrigger id="practice-question-count">
-            <SelectValue placeholder="Chọn số câu" />
-          </SelectTrigger>
-          <SelectContent>
-            {QUESTION_COUNT_OPTIONS.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      {questionCountOptions.length > 1 ? (
+        <div className="space-y-2">
+          <label
+            htmlFor="practice-question-count"
+            className="text-sm font-medium"
+          >
+            Số câu
+          </label>
+          <Select
+            items={questionCountOptions}
+            value={String(questionCount)}
+            onValueChange={(val) => {
+              if (val) setQuestionCount(Number(val))
+            }}
+            disabled={phase === "starting"}
+          >
+            <SelectTrigger id="practice-question-count">
+              <SelectValue placeholder="Chọn số câu" />
+            </SelectTrigger>
+            <SelectContent>
+              {questionCountOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      ) : null}
       <CatalogFeedback error={error} onRetry={() => setError(null)} />
       <Button
         type="submit"

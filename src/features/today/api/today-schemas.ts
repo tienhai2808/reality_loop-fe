@@ -1,3 +1,4 @@
+import { readingProgressSummarySchema } from "@/features/reading/api/reading-practice-schemas"
 import { z } from "zod"
 import { learningProfileSchema } from "@/features/learning-profile/api/learning-profile-schemas"
 import { vocabularyLearningSummarySchema } from "@/features/vocabulary-learning/api/vocabulary-learning-schemas"
@@ -12,6 +13,7 @@ export const todayPracticeKindSchema = z.enum([
   "Grammar",
   "LearningTopic",
   "Listening",
+  "Reading",
 ])
 export const todayContinueCardSchema = z.object({
   kind: todayPracticeKindSchema,
@@ -47,6 +49,7 @@ export const todayOverviewSchema = z.object({
     grammar: todayCatalogProgressSchema,
     learningTopics: todayPracticeProgressSchema,
     listening: todayPracticeProgressSchema,
+    reading: readingProgressSummarySchema,
   }),
   continueLearning: z.array(todayContinueCardSchema),
   hasMoreContinueLearning: z.boolean(),

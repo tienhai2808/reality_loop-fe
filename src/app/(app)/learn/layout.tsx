@@ -1,4 +1,5 @@
 import { LearnNavigation } from "@/features/learn/components/learn-navigation"
+import { CurriculumNavigationProvider } from "@/features/curriculum/model/curriculum-source-context"
 import { LearningAudioScope } from "@/features/language-foundations/components/audio/learning-audio-scope"
 import { GrammarPracticeHandoffProvider } from "@/features/grammar-practice/model/grammar-practice-handoff"
 import { PracticeHandoffProvider } from "@/features/writing-system-practice/model/practice-handoff"
@@ -16,7 +17,9 @@ export default function LearnLayout({
           <div className="min-w-0 space-y-4">
             <LearningAudioScope />
             <LearnNavigation />
-            {children}
+            <CurriculumNavigationProvider>
+              {children}
+            </CurriculumNavigationProvider>
           </div>
         </GrammarPracticeHandoffProvider>
       </VocabularyLearningProvider>

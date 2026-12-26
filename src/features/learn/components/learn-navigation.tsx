@@ -9,13 +9,21 @@ import {
   TextQuote,
   NotebookText,
   BookText,
+  GraduationCap,
 } from "lucide-react"
+import { curriculumMessages } from "@/features/curriculum/messages"
 import { readingMessages } from "@/features/reading/messages"
 import { languageLabel } from "@/features/learning-profile/lib/language-options"
 import { useCurrentLearningProfile } from "@/features/learning-profile/hooks/use-current-learning-profile"
 import { cn } from "@/lib/utils"
 
 const sections = [
+  {
+    label: curriculumMessages.courses,
+    href: "/learn/courses",
+    aliases: [],
+    icon: GraduationCap,
+  },
   {
     label: "Bảng chữ",
     href: "/learn/writing-systems",

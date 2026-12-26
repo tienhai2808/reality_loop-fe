@@ -16,6 +16,12 @@ import {
 } from "@/features/language-foundations/components/catalog-feedback"
 import { listReadingPassages } from "../api/reading-api"
 import { readingMessages as messages } from "../messages"
+import {
+  ReadingProgressOverview,
+  ReadingProgressRemainder,
+  ReadingRowBadge,
+  useReadingProgressPage,
+} from "./reading-progress"
 import { ReadingTranslationNote } from "./reading-content"
 
 export function ReadingCatalog() {
@@ -26,18 +32,22 @@ export function ReadingCatalog() {
   return (
     <PassageList
       key={`${auth.user.id}:${auth.sessionId}:${profile.id}:${profile.version}:${profile.targetLanguage}:${profile.explanationLanguage}`}
+      profileId={profile.id}
       language={profile.targetLanguage}
       locale={profile.explanationLanguage}
     />
   )
 }
 function PassageList({
+  profileId,
   language,
   locale,
 }: {
+  profileId: string
   language: string
   locale: string
 }) {
+  const progress = useReadingProgressPage(profileId)
   const loader = useCallback(
     (after: string | null, signal: AbortSignal) =>
       listReadingPassages(language, locale, after, signal),
@@ -50,6 +60,7 @@ function PassageList({
         <PageHeader.Title>{messages.navigation}</PageHeader.Title>
         <PageHeader.Description>{messages.description}</PageHeader.Description>
       </PageHeader>
+      <ReadingProgressOverview profileId={profileId} />
       {catalog.status === "loading" ? (
         <CatalogLoading label={messages.loadingCatalog} />
       ) : null}
@@ -76,6 +87,9 @@ function PassageList({
         <ul className="divide-y divide-border border-y border-border">
           {catalog.data.items.map((passage) => {
             const titleLang = passage.translationLocale ?? language
+            const statistics = progress.data?.items.find(
+              (item) => item.readingPassageId === passage.id
+            )
             return (
               <li key={passage.id}>
                 <Link
@@ -127,6 +141,11 @@ function PassageList({
                         locale={passage.translationLocale}
                         fallback={passage.isTranslationFallback}
                       />
+                      <ReadingRowBadge
+                        value={statistics}
+                        loading={progress.status === "loading"}
+                        hasMore={!!progress.data?.nextCursor}
+                      />
                     </div>
                   </div>
                   <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-primary">
@@ -156,6 +175,11 @@ function PassageList({
             : messages.loadMorePassages}
         </Button>
       ) : null}
+      <ReadingProgressRemainder
+        profileId={profileId}
+        page={progress}
+        catalogIds={catalog.data?.items.map((item) => item.id) ?? []}
+      />
     </section>
   )
 }

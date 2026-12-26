@@ -29,6 +29,7 @@ export async function getToday(
           overview.vocabularyReview.learningProfileId === profileId &&
           overview.progress.learningTopics.learningProfileId === profileId &&
           overview.progress.listening.learningProfileId === profileId &&
+          overview.progress.reading.learningProfileId === profileId &&
           overview.continueLearning.length <= limit
       ),
       signal

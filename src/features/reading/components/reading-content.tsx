@@ -28,7 +28,12 @@ export function ReadingContent({
   detail,
   language,
 }: {
-  detail: ReadingPassageDetail
+  detail: Pick<ReadingPassageDetail, "body" | "translatedBody" | "notes"> & {
+    passage: Pick<
+      ReadingPassageDetail["passage"],
+      "nativeTitle" | "translationLocale" | "isTranslationFallback"
+    >
+  }
   language: string
 }) {
   const [translation, setTranslation] = useState(false)
@@ -79,7 +84,9 @@ export function ReadingContent({
               aria-hidden="true"
             />
             <span>
-              {translation ? messages.hideTranslation : messages.showTranslation}
+              {translation
+                ? messages.hideTranslation
+                : messages.showTranslation}
             </span>
           </Button>
           <AnimatePresence initial={false}>

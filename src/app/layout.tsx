@@ -1,4 +1,5 @@
 import { TodayQueryScope } from "@/features/today/model/today-query-scope"
+import { ReadingPracticeProvider } from "@/features/reading/model/reading-practice-context"
 import type { Metadata } from "next"
 
 import { AuthProvider } from "@/features/auth/model/auth-context"
@@ -38,7 +39,9 @@ export default function RootLayout({
           <AuthProvider>
             <TodayQueryScope />
             <CurrentLearningProfileProvider>
-              <TopicPracticeProvider>{children}</TopicPracticeProvider>
+              <ReadingPracticeProvider>
+                <TopicPracticeProvider>{children}</TopicPracticeProvider>
+              </ReadingPracticeProvider>
             </CurrentLearningProfileProvider>
           </AuthProvider>
           <Toaster />

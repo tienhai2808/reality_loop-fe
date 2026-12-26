@@ -1,7 +1,11 @@
+import { ReadingProgressSummaryView } from "@/features/reading/components/reading-progress"
+import { readingHistoryHref } from "@/features/reading/model/reading-practice-context"
+import { readingMessages } from "@/features/reading/messages"
 import Link from "next/link"
 import {
   ArrowRight,
   BookOpenText,
+  BookText,
   Headphones,
   History,
   Languages,
@@ -81,6 +85,41 @@ export function TodayProgressOverview({
           value={progress.listening}
           languageEnabled={languageEnabled}
         />
+        <section
+          className="flex flex-col justify-between space-y-3 rounded-lg border border-border bg-surface-subtle/50 p-4"
+          aria-label={readingMessages.practice.title}
+        >
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
+                <BookText className="size-4 text-primary" aria-hidden="true" />
+                <span>{readingMessages.practice.title}</span>
+              </h3>
+              <span className="text-xs font-semibold tabular-nums text-muted-foreground">
+                {progress.reading.practicedPassageCount}/
+                {progress.reading.totalPassageCount} bài
+              </span>
+            </div>
+            <ReadingProgressSummaryView value={progress.reading} />
+          </div>
+          <div>
+            <Link
+              href={
+                languageEnabled
+                  ? "/learn/reading"
+                  : readingHistoryHref(progress.reading.learningProfileId)
+              }
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <span>
+                {languageEnabled
+                  ? readingMessages.openPassage
+                  : readingMessages.practice.history}
+              </span>
+              <ArrowRight className="size-3.5 shrink-0" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
       </div>
     </section>
   )

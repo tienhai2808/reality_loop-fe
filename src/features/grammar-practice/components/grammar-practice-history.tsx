@@ -11,6 +11,7 @@ import {
 } from "@/features/learn/components/learn-drawer"
 import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { useCurriculumSource } from "@/features/curriculum/model/curriculum-source-context"
 import {
   Select,
   SelectContent,
@@ -158,6 +159,7 @@ export function GrammarHistoryList({
   pointCode?: string
   onLoaded?: () => void
 }) {
+  const curriculum = useCurriculumSource()
   const loader = useCallback(
     (before: string | null, signal: AbortSignal) =>
       listGrammarPractice(
@@ -265,7 +267,10 @@ export function GrammarHistoryList({
                   variant: s.status === "InProgress" ? "default" : "outline",
                   size: "sm",
                 })}
-                href={grammarSessionHref(profileId, s.id)}
+                href={
+                  curriculum?.href(grammarSessionHref(profileId, s.id)) ??
+                  grammarSessionHref(profileId, s.id)
+                }
               >
                 <span>
                   {s.status === "InProgress" ? "Tiếp tục" : "Xem kết quả"}

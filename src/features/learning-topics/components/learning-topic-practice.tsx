@@ -12,6 +12,8 @@ import {
   Play,
 } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { useCurriculumSource } from "@/features/curriculum/model/curriculum-source-context"
+import { activityQuestionPolicy } from "@/features/curriculum/model/curriculum-navigation"
 import {
   Select,
   SelectContent,
@@ -142,6 +144,7 @@ function PracticePanel({
 }) {
   const config = topicPracticeModes[mode]
   const { revision } = useTopicPractice(profileId, mode)
+  const curriculum = useCurriculumSource()
   const optionsLoader = useCallback(
     (signal: AbortSignal) => config.getOptions(profileId, signal),
     [profileId, config]
@@ -243,7 +246,11 @@ function PracticePanel({
         {resume.data?.items[0] ? (
           <Link
             className={buttonVariants({ variant: "outline", size: "sm" })}
-            href={topicSessionHref(profileId, resume.data.items[0].id, mode)}
+            href={
+              curriculum?.href(
+                topicSessionHref(profileId, resume.data.items[0].id, mode)
+              ) ?? topicSessionHref(profileId, resume.data.items[0].id, mode)
+            }
           >
             <Play className="size-3.5 shrink-0" aria-hidden="true" />
             <span>Tiếp tục bài đang luyện</span>
@@ -280,15 +287,23 @@ function StartForm({
   option: TopicPracticeOptions["topics"][number] | undefined
   refreshOptions: () => Promise<void>
 }) {
+  const curriculum = useCurriculumSource()
+  const policy = activityQuestionPolicy(curriculum?.activity ?? null)
   const max =
     options && option
-      ? Math.min(options.maxQuestionCount, option.availableQuestionCount)
+      ? Math.min(
+          policy?.max ?? options.maxQuestionCount,
+          option.availableQuestionCount
+        )
       : 0
-  const min = options?.minQuestionCount ?? 0
+  const min = policy?.min ?? options?.minQuestionCount ?? 0
   const [chosenCount, setCount] = useState<number | null>(null)
   const count = Math.max(
     min,
-    Math.min(chosenCount ?? options?.defaultQuestionCount ?? 0, max)
+    Math.min(
+      chosenCount ?? policy?.defaultCount ?? options?.defaultQuestionCount ?? 0,
+      max
+    )
   )
   const [newAttempt, setNewAttempt] = useState(false)
   const [pendingId, setPendingId] = useState<string | null>(null)
@@ -384,6 +399,13 @@ function StartForm({
     setPhase("starting")
     setError(null)
     try {
+      if (!retry)
+        await curriculum?.prepare(
+          mode === "listening" ? "ListeningPractice" : "LearningTopicPractice",
+          operation.payload.topicCode,
+          operation.payload.questionCount,
+          controller.signal
+        )
       const detail = await config.start(
         operation.profileId,
         operation.payload,
@@ -402,9 +424,12 @@ function StartForm({
       )
       remember(detail)
       invalidate()
-      router.push(
-        topicSessionHref(operation.profileId, detail.session.id, mode)
+      const href = topicSessionHref(
+        operation.profileId,
+        detail.session.id,
+        mode
       )
+      router.push(curriculum?.href(href) ?? href)
     } catch (value) {
       if (controller.signal.aborted) return
       const problem = normalizeFoundationsError(value)
@@ -437,6 +462,8 @@ function StartForm({
       }
       if (problem.status === 409 || problem.status === 400)
         void refreshOptions()
+      if (problem.status === 404 || problem.status === 409)
+        void curriculum?.reload()
       setPhase("ready")
     } finally {
       if (active.current === controller) active.current = null
@@ -537,7 +564,7 @@ function StartForm({
           </p>
         </div>
       ) : null}
-      {options && option ? (
+      {options && option && countOptions.length > 1 ? (
         <div className="space-y-2">
           <label
             htmlFor="topic-session-count"
@@ -575,7 +602,9 @@ function StartForm({
           </h4>
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div>
-              <span className="block text-xs text-muted-foreground">Chủ đề</span>
+              <span className="block text-xs text-muted-foreground">
+                Chủ đề
+              </span>
               <span className="font-medium text-foreground">{option.name}</span>
             </div>
             <div>

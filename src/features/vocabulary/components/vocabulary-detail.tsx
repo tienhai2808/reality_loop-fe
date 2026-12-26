@@ -16,6 +16,8 @@ import { PronunciationAudioButton } from "@/features/language-foundations/compon
 import { getVocabularyEntry, listVocabularySenses } from "../api/vocabulary-api"
 import { VocabularySenseItem } from "./vocabulary-sense"
 import { AddVocabularySenseButton } from "@/features/vocabulary-learning/components/add-vocabulary-sense-button"
+import { useCurriculumSource } from "@/features/curriculum/model/curriculum-source-context"
+import { curriculumMessages } from "@/features/curriculum/messages"
 
 export function VocabularyDetailContent({
   profileId,
@@ -28,6 +30,12 @@ export function VocabularyDetailContent({
   locale: string
   entryCode: string
 }) {
+  const curriculum = useCurriculumSource()
+  const activity = curriculum?.activity
+  const targetSense =
+    activity?.kind === "VocabularyStudy" && activity.source?.code === entryCode
+      ? activity.bindings.vocabularySenseId
+      : null
   // Both resources start on the same mount. Localized senses do not gate metadata.
   const entryLoader = useCallback(
     (signal: AbortSignal) =>
@@ -46,6 +54,9 @@ export function VocabularyDetailContent({
   const senses = useCatalogPage(
     `vocabulary-senses:${languageCode}:${entryCode}:${locale}:20`,
     senseLoader
+  )
+  const visibleSenses = senses.data?.items.filter(
+    (sense) => !targetSense || sense.id === targetSense
   )
 
   if (entry.error?.status === 404)
@@ -100,7 +111,7 @@ export function VocabularyDetailContent({
         aria-labelledby="vocabulary-meanings-heading"
       >
         <h2 id="vocabulary-meanings-heading" className="text-lg font-semibold">
-          Các nghĩa
+          {targetSense ? curriculumMessages.exactSense : "Các nghĩa"}
         </h2>
         {senses.status === "loading" ? (
           <CatalogLoading label="Đang tải nghĩa…" />
@@ -124,9 +135,16 @@ export function VocabularyDetailContent({
             Từ này chưa có nghĩa được xuất bản.
           </ContentUnavailable>
         ) : null}
-        {senses.data?.items.length && senses.error?.status !== 404 ? (
+        {targetSense && senses.data && !visibleSenses?.length ? (
+          <p role="status" className="text-sm leading-7 text-muted-foreground">
+            {senses.data.nextCursor
+              ? curriculumMessages.senseMissing
+              : curriculumMessages.SourceUnavailable}
+          </p>
+        ) : null}
+        {!!visibleSenses?.length && senses.error?.status !== 404 ? (
           <ol className="list-decimal divide-y divide-border border-y border-border pl-5">
-            {senses.data.items.map((sense) => (
+            {visibleSenses.map((sense) => (
               <VocabularySenseItem
                 key={sense.id}
                 sense={sense}
